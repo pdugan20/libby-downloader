@@ -257,16 +257,12 @@ export class MergeService {
       signal?.throwIfAborted();
       const filePath = path.join(folderPath, chapterFiles[i]);
 
-      let duration = 0;
+      let duration: number;
       try {
         duration = await this.getAudioDuration(filePath, signal);
       } catch {
         signal?.throwIfAborted();
         duration = metadata.chapters[i]?.duration || 0;
-      }
-
-      if (!Number.isFinite(duration) || duration <= 0) {
-        throw new Error(`Could not determine a valid duration for ${chapterFiles[i]}.`);
       }
 
       partDurations.push(duration);
@@ -354,7 +350,7 @@ export class MergeService {
         file,
         filePath: path.join(folderPath, file),
         index: i,
-        title: metadata.chapters[i]?.title || `Part ${i + 1}`,
+        title: metadata.chapters[i]?.title || `Chapter ${i + 1}`,
         startTime: startTimeMs,
         endTime: endTimeMs,
         duration,

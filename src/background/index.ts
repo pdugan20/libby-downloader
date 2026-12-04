@@ -37,13 +37,15 @@ async function handleStartDownload(
   // Create download tracking entry
   const bookId = downloadTracker.createDownload(bookData);
 
-  // Download audio parts with progress tracking
+  // Download chapters with progress tracking
   const result = await downloadService.downloadAllChapters(
     chapters,
     folderName,
     (completed, total) => {
+      // Update tracker
       downloadTracker.updateProgress(bookId, completed);
 
+      // Notify content script of progress
       chrome.tabs
         .sendMessage(tabId, {
           type: MessageTypes.DOWNLOAD_PROGRESS,
@@ -58,7 +60,7 @@ async function handleStartDownload(
   // Mark download as complete
   downloadTracker.completeDownload(bookId, result);
 
-  // Save metadata, including individual audiobook TOC chapters
+  // Save metadata file, including the table-of-contents chapters used for M4B markers
   try {
     await metadataWriter.saveMetadata(metadata, chapters, folderName, toc);
   } catch (error) {
@@ -95,7 +97,6 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
 
   if (message.type === MessageTypes.START_DOWNLOAD) {
     const tabId = sender.tab?.id;
-
     if (!tabId) {
       sendResponse({ success: false, error: 'No tab ID available' });
       return true;
@@ -110,7 +111,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
         })
       );
 
-    return true;
+    return true; // Keep channel open for async response
   }
 
   if (message.type === MessageTypes.GET_DOWNLOAD_STATUS) {
