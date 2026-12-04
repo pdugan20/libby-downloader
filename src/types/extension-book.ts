@@ -24,9 +24,21 @@ export interface Chapter {
   endTime?: number;
 }
 
+/**
+ * An individual chapter marker from the audiobook table of contents.
+ * Multiple TOC chapters can belong to the same downloaded audio part.
+ */
+export interface TocChapter {
+  title: string;
+  partIndex: number;
+  offsetSeconds: number;
+}
+
 export interface BookData {
   metadata: BookMetadata;
   chapters: Chapter[];
+  /** Individual audiobook chapter markers, separate from downloaded audio parts. */
+  toc?: TocChapter[];
 }
 
 /**

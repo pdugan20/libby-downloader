@@ -7,7 +7,7 @@
  * Types are available at compile time but stripped at runtime.
  */
 
-import type { BookData, BookMetadata, Chapter } from '../types/extension-book';
+import type { BookData, BookMetadata, Chapter, TocChapter } from '../types/extension-book';
 import { MessageTypes } from '../types/messages';
 import { isTrustedParentMessage } from '../shared/validators';
 import { collectChapterUrls } from './chapter-urls';
@@ -190,15 +190,60 @@ async function extractBookData(replyOrigin: string): Promise<BookData> {
     cumulativeTime += duration;
   });
 
-  // Get chapter titles from TOC
+  // Extract every individual chapter from the audiobook table of contents.
+  // Audio parts remain unchanged; these entries are used later by the M4B merger.
+  const toc: TocChapter[] = [];
+
   if (BIF.map.nav?.toc) {
-    const spineToIndex = BIF.map.spine.map((x) => x['-odread-original-path']);
-    for (const tocChapter of BIF.map.nav.toc) {
-      const spinePath = tocChapter.path.split('#')[0];
-      const spineIndex = spineToIndex.indexOf(spinePath);
-      if (spineIndex !== -1 && chapters[spineIndex]) {
-        chapters[spineIndex].title = decodeEntities(tocChapter.title);
+    const normalizePath = (value: string): string => {
+      const withoutFragment = value.split('#')[0].split('?')[0];
+      let decoded = withoutFragment;
+
+      try {
+        decoded = decodeURIComponent(withoutFragment);
+      } catch {
+        // Keep the original path if decoding fails.
       }
+
+      return decoded.replace(/\\/g, '/').toLowerCase();
+    };
+
+    for (const tocChapter of BIF.map.nav.toc) {
+      const hashIndex = tocChapter.path.lastIndexOf('#');
+
+      // Some TOC entries point to the beginning of an audio part and have
+      // no fragment. Treat those entries as starting at offset zero.
+      const offsetSeconds = hashIndex === -1 ? 0 : Number(tocChapter.path.slice(hashIndex + 1));
+
+      const tocPath = normalizePath(tocChapter.path);
+
+      if (!Number.isFinite(offsetSeconds) || offsetSeconds < 0) continue;
+
+      const tocFilename = tocPath.split('/').pop() ?? '';
+
+      const spineIndex = BIF.map.spine.findIndex((spine) => {
+        const spinePath = normalizePath(spine['-odread-original-path']);
+        const spineFilename = spinePath.split('/').pop() ?? '';
+
+        return (
+          spinePath === tocPath ||
+          spinePath.endsWith(`/${tocPath}`) ||
+          tocPath.endsWith(`/${spinePath}`) ||
+          (tocFilename.length > 0 && spineFilename === tocFilename)
+        );
+      });
+
+      if (spineIndex === -1) continue;
+
+      const partIndex = parts.findIndex((part) => part.spinePosition === spineIndex);
+
+      if (partIndex === -1) continue;
+
+      toc.push({
+        title: decodeEntities(tocChapter.title),
+        partIndex,
+        offsetSeconds,
+      });
     }
   }
 
@@ -216,6 +261,7 @@ async function extractBookData(replyOrigin: string): Promise<BookData> {
   return {
     metadata,
     chapters,
+    toc,
   };
 }
 
