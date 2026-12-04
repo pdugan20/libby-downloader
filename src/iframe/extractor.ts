@@ -211,9 +211,11 @@ async function extractBookData(replyOrigin: string): Promise<BookData> {
     for (const tocChapter of BIF.map.nav.toc) {
       const hashIndex = tocChapter.path.lastIndexOf('#');
 
-      // Some TOC entries point to the beginning of an audio part and have
-      // no fragment. Treat those entries as starting at offset zero.
-      const offsetSeconds = hashIndex === -1 ? 0 : Number(tocChapter.path.slice(hashIndex + 1));
+      // Entries without a fragment, or with a non-numeric fragment such as
+      // #start, point to the beginning of the audio part.
+      const fragment = hashIndex === -1 ? '' : tocChapter.path.slice(hashIndex + 1);
+      const parsedOffset = Number(fragment);
+      const offsetSeconds = fragment === '' || !Number.isFinite(parsedOffset) ? 0 : parsedOffset;
 
       const tocPath = normalizePath(tocChapter.path);
 
@@ -239,8 +241,18 @@ async function extractBookData(replyOrigin: string): Promise<BookData> {
 
       if (partIndex === -1) continue;
 
+      const title = decodeEntities(tocChapter.title);
+
+      // Keep the audio-part label useful for existing consumers: use the first
+      // TOC title mapped to this part, while retaining every TOC entry below.
+      if (
+        chapters[partIndex]?.title === `Part ${parts[partIndex].meta['-odread-spine-position'] + 1}`
+      ) {
+        chapters[partIndex].title = title;
+      }
+
       toc.push({
-        title: decodeEntities(tocChapter.title),
+        title,
         partIndex,
         offsetSeconds,
       });
