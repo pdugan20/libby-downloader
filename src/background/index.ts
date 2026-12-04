@@ -25,23 +25,25 @@ async function handleStartDownload(
   bookData: BookData,
   tabId: number
 ): Promise<{ bookId: string; completed: number; failed: number; total: number }> {
-  const { metadata, chapters } = bookData;
+  const { metadata, chapters, toc = [] } = bookData;
   const folderName = bookFolderName(metadata);
 
-  logger.info('Starting download', { title: metadata.title, chapters: chapters.length });
+  logger.info('Starting download', {
+    title: metadata.title,
+    chapters: chapters.length,
+    tocChapters: toc.length,
+  });
 
   // Create download tracking entry
   const bookId = downloadTracker.createDownload(bookData);
 
-  // Download chapters with progress tracking
+  // Download audio parts with progress tracking
   const result = await downloadService.downloadAllChapters(
     chapters,
     folderName,
     (completed, total) => {
-      // Update tracker
       downloadTracker.updateProgress(bookId, completed);
 
-      // Notify content script of progress
       chrome.tabs
         .sendMessage(tabId, {
           type: MessageTypes.DOWNLOAD_PROGRESS,
@@ -56,9 +58,9 @@ async function handleStartDownload(
   // Mark download as complete
   downloadTracker.completeDownload(bookId, result);
 
-  // Save metadata file
+  // Save metadata, including individual audiobook TOC chapters
   try {
-    await metadataWriter.saveMetadata(metadata, chapters, folderName);
+    await metadataWriter.saveMetadata(metadata, chapters, folderName, toc);
   } catch (error) {
     console.error('[Libby Downloader] Failed to save metadata file:', error);
   }
@@ -93,6 +95,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
 
   if (message.type === MessageTypes.START_DOWNLOAD) {
     const tabId = sender.tab?.id;
+
     if (!tabId) {
       sendResponse({ success: false, error: 'No tab ID available' });
       return true;
@@ -107,7 +110,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
         })
       );
 
-    return true; // Keep channel open for async response
+    return true;
   }
 
   if (message.type === MessageTypes.GET_DOWNLOAD_STATUS) {
