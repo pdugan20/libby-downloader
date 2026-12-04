@@ -28,6 +28,11 @@ interface BookMetadata {
     title: string;
     duration: number;
   }>;
+  toc?: Array<{
+    title: string;
+    partIndex: number;
+    offsetSeconds: number;
+  }>;
 }
 
 interface ChapterInfo {
@@ -116,9 +121,12 @@ export class MergeService {
       const outputPath = path.join(resolved, outputFilename);
 
       // Execute merge
-      const totalDurationSecs = chapters.reduce((sum, ch) => sum + ch.duration, 0);
-      options?.onStageChange?.(`Merging ${chapterFiles.length} chapters...`);
-      options?.onMergeStart?.(totalDurationSecs, chapterFiles.length);
+      const totalDurationSecs = chapters.reduce(
+        (maximum, chapter) => Math.max(maximum, chapter.endTime / 1000),
+        0
+      );
+      options?.onStageChange?.(`Merging ${chapters.length} chapters...`);
+      options?.onMergeStart?.(totalDurationSecs, chapters.length);
       const fileSize = await writeAtomicOutput(
         outputPath,
         async (stagedPath) => {
@@ -242,13 +250,12 @@ export class MergeService {
     metadata: BookMetadata,
     signal?: AbortSignal
   ): Promise<ChapterInfo[]> {
-    const chapters: ChapterInfo[] = [];
-    let currentTime = 0;
+    // Probe each downloaded audio part to build the complete audiobook timeline.
+    const partDurations: number[] = [];
 
     for (let i = 0; i < chapterFiles.length; i++) {
       signal?.throwIfAborted();
-      const file = chapterFiles[i];
-      const filePath = path.join(folderPath, file);
+      const filePath = path.join(folderPath, chapterFiles[i]);
 
       let duration: number;
       try {
@@ -258,15 +265,92 @@ export class MergeService {
         duration = metadata.chapters[i]?.duration || 0;
       }
 
-      const chapterTitle = metadata.chapters[i]?.title || `Chapter ${i + 1}`;
+      partDurations.push(duration);
+    }
+
+    const partStartTimes: number[] = [];
+    let totalDuration = 0;
+
+    for (const duration of partDurations) {
+      partStartTimes.push(totalDuration);
+      totalDuration += duration;
+    }
+
+    // Convert each TOC offset (relative to its audio part) into an absolute
+    // timestamp in the concatenated audiobook.
+    const toc = metadata.toc;
+    if (toc && toc.length > 0) {
+      const mapped = toc
+        .filter(
+          (entry) =>
+            typeof entry.title === 'string' &&
+            entry.title.trim().length > 0 &&
+            Number.isInteger(entry.partIndex) &&
+            entry.partIndex >= 0 &&
+            entry.partIndex < chapterFiles.length &&
+            Number.isFinite(entry.offsetSeconds) &&
+            entry.offsetSeconds >= 0 &&
+            entry.offsetSeconds < partDurations[entry.partIndex]
+        )
+        .map((entry) => ({
+          title: entry.title.trim(),
+          partIndex: entry.partIndex,
+          absoluteStart: partStartTimes[entry.partIndex] + entry.offsetSeconds,
+        }))
+        .sort((a, b) => a.absoluteStart - b.absoluteStart);
+
+      // Avoid generating a partial or misleading TOC if some entries are invalid.
+      if (mapped.length === toc.length && mapped.length > 0) {
+        const unique: typeof mapped = [];
+
+        for (const entry of mapped) {
+          const previous = unique[unique.length - 1];
+          if (previous && Math.abs(previous.absoluteStart - entry.absoluteStart) < 0.001) {
+            continue;
+          }
+          unique.push(entry);
+        }
+
+        if (unique.length > 0 && unique[0].absoluteStart < totalDuration) {
+          return unique
+            .map((entry, index) => {
+              const endSeconds = unique[index + 1]?.absoluteStart ?? totalDuration;
+              const file = chapterFiles[entry.partIndex];
+
+              return {
+                file,
+                filePath: path.join(folderPath, file),
+                index,
+                title: entry.title,
+                startTime: Math.floor(entry.absoluteStart * 1000),
+                endTime: Math.floor(endSeconds * 1000),
+                duration: endSeconds - entry.absoluteStart,
+              };
+            })
+            .filter((chapter) => chapter.endTime > chapter.startTime);
+        }
+      }
+
+      logger.debug(
+        'Individual TOC data was incomplete or invalid; using audio-part chapters instead'
+      );
+    }
+
+    // Backward-compatible fallback for older metadata.json files.
+    const chapters: ChapterInfo[] = [];
+    let currentTime = 0;
+
+    for (let i = 0; i < chapterFiles.length; i++) {
+      const file = chapterFiles[i];
+      const duration = partDurations[i];
       const startTimeMs = Math.floor(currentTime * 1000);
       const endTimeMs = Math.floor((currentTime + duration) * 1000);
 
       chapters.push({
         file,
-        filePath,
+        filePath: path.join(folderPath, file),
         index: i,
-        title: chapterTitle,
+        title: metadata.chapters[i]?.title || `Chapter ${i + 1}`,
         startTime: startTimeMs,
         endTime: endTimeMs,
         duration,

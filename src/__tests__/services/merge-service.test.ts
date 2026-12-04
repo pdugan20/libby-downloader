@@ -297,6 +297,64 @@ describe('MergeService', () => {
       );
       expect(metadataWrite?.[1]).toContain('album_artist=Narrator One, Narrator Two');
     });
+
+    describe('table-of-contents chapters', () => {
+      function useToc(toc: Array<{ title: string; partIndex: number; offsetSeconds: number }>) {
+        mockFs.readFile.mockImplementation((path: any) => {
+          if (path.includes('metadata.json')) {
+            return Promise.resolve(JSON.stringify({ ...createMockMetadata(), toc }));
+          }
+          return Promise.reject(new Error('File not found'));
+        });
+      }
+
+      async function mergedChapterLines(): Promise<string[]> {
+        await mergeService.mergeFolder('/test/book');
+        const metadataWrite = mockFs.writeFile.mock.calls.find((call) =>
+          call[0].toString().includes('metadata.txt')
+        );
+        return (metadataWrite?.[1] as string)
+          .split('\n')
+          .filter((line) => /^(START|END|title)=/.test(line))
+          .slice(1);
+      }
+
+      it('places a marker for each TOC chapter at its time in the merged audiobook', async () => {
+        useToc([
+          { title: 'Opening', partIndex: 0, offsetSeconds: 0 },
+          { title: 'Crossing', partIndex: 0, offsetSeconds: 600 },
+          { title: 'Arrival', partIndex: 1, offsetSeconds: 300 },
+        ]);
+
+        expect(await mergedChapterLines()).toEqual([
+          'START=0',
+          'END=600000',
+          'title=Opening',
+          'START=600000',
+          'END=2100000',
+          'title=Crossing',
+          'START=2100000',
+          'END=3600000',
+          'title=Arrival',
+        ]);
+      });
+
+      it('falls back to one marker per audio part when a TOC entry is outside its part', async () => {
+        useToc([
+          { title: 'Opening', partIndex: 0, offsetSeconds: 0 },
+          { title: 'Too late', partIndex: 1, offsetSeconds: 1800 },
+        ]);
+
+        expect(await mergedChapterLines()).toEqual([
+          'START=0',
+          'END=1800000',
+          'title=Chapter 1',
+          'START=1800000',
+          'END=3600000',
+          'title=Chapter 2',
+        ]);
+      });
+    });
   });
 });
 

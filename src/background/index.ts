@@ -25,10 +25,14 @@ async function handleStartDownload(
   bookData: BookData,
   tabId: number
 ): Promise<{ bookId: string; completed: number; failed: number; total: number }> {
-  const { metadata, chapters } = bookData;
+  const { metadata, chapters, toc = [] } = bookData;
   const folderName = bookFolderName(metadata);
 
-  logger.info('Starting download', { title: metadata.title, chapters: chapters.length });
+  logger.info('Starting download', {
+    title: metadata.title,
+    chapters: chapters.length,
+    tocChapters: toc.length,
+  });
 
   // Create download tracking entry
   const bookId = downloadTracker.createDownload(bookData);
@@ -56,9 +60,9 @@ async function handleStartDownload(
   // Mark download as complete
   downloadTracker.completeDownload(bookId, result);
 
-  // Save metadata file
+  // Save metadata file, including the table-of-contents chapters used for M4B markers
   try {
-    await metadataWriter.saveMetadata(metadata, chapters, folderName);
+    await metadataWriter.saveMetadata(metadata, chapters, folderName, toc);
   } catch (error) {
     console.error('[Libby Downloader] Failed to save metadata file:', error);
   }

@@ -119,6 +119,31 @@ describe('extractor', () => {
     expect(disconnect).toHaveBeenCalled();
   });
 
+  it('keeps every TOC chapter with its offset into the audio part', async () => {
+    (window as unknown as { BIF: { map: { nav: { toc: unknown[] } } } }).BIF.map.nav.toc = [
+      { title: 'Author&apos;s Note', path: 'part-1.mp3#start' },
+      { title: 'Chapter 1', path: 'part-1.mp3#42' },
+      { title: 'Chapter 2', path: 'part-2.mp3' },
+    ];
+
+    requestExtraction();
+    await waitForReply(MessageTypes.EXTRACTION_SUCCESS);
+
+    const [[message]] = replies(MessageTypes.EXTRACTION_SUCCESS) as [
+      [{ data: { chapters: Array<{ title: string }>; toc: unknown[] } }],
+    ];
+    expect(message.data.toc).toEqual([
+      { title: "Author's Note", partIndex: 0, offsetSeconds: 0 },
+      { title: 'Chapter 1', partIndex: 0, offsetSeconds: 42 },
+      { title: 'Chapter 2', partIndex: 1, offsetSeconds: 0 },
+    ]);
+    // Each audio part keeps the title of the first chapter that starts in it
+    expect(message.data.chapters.map((chapter) => chapter.title)).toEqual([
+      "Author's Note",
+      'Chapter 2',
+    ]);
+  });
+
   it('ignores a second request while one is running and accepts the next one after', async () => {
     requestExtraction();
     requestExtraction();

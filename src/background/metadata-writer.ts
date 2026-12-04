@@ -3,7 +3,7 @@
  * Handles creation and saving of metadata.json files
  */
 
-import type { BookMetadata, Chapter } from '../types/extension-book';
+import type { BookMetadata, Chapter, TocChapter } from '../types/extension-book';
 import { sanitizeFilename } from '../shared/validators';
 
 export class MetadataWriter {
@@ -14,6 +14,7 @@ export class MetadataWriter {
    * @param metadata - Book metadata (title, authors, narrators, cover, etc.)
    * @param chapters - Array of chapter information; signed URLs are left out of the file
    * @param folderName - Book folder under libby-downloads, from bookFolderName()
+   * @param toc - Table-of-contents chapters with offsets into their audio parts
    * @returns Chrome download ID for the metadata.json file
    * @throws {Error} If Chrome downloads API fails
    * @example
@@ -30,11 +31,12 @@ export class MetadataWriter {
   async saveMetadata(
     metadata: BookMetadata,
     chapters: Chapter[],
-    folderName: string
+    folderName: string,
+    toc: TocChapter[] = []
   ): Promise<number> {
     // Chapter URLs carry signed tokens; the CLI only needs titles and durations
     const savedChapters = chapters.map(({ url: _url, ...chapter }) => chapter);
-    const metadataContent = JSON.stringify({ metadata, chapters: savedChapters }, null, 2);
+    const metadataContent = JSON.stringify({ metadata, chapters: savedChapters, toc }, null, 2);
 
     // Use data URL instead of blob URL (blob URLs don't work in service workers)
     const dataUrl = 'data:application/json;charset=utf-8,' + encodeURIComponent(metadataContent);
