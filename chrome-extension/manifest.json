@@ -1,3 +1,4 @@
+
 {
   "manifest_version": 3,
   "name": "Libby Downloader",
@@ -59,6 +60,17 @@
       ],
       "run_at": "document_idle",
       "all_frames": true
+    },
+    {
+      "matches": [
+        "*://*.read.libbyapp.com/*"
+      ],
+      "js": [
+        "magazine/magazine.js"
+      ],
+      "run_at": "document_idle",
+      "all_frames": true
     }
   ]
 }
+

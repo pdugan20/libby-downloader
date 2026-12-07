@@ -1,4 +1,3 @@
-#!/usr/bin/env node
 
 /**
  * Custom build script for Chrome extension
@@ -34,6 +33,11 @@ const entries = [
     name: 'LibbyUI',
     entry: resolve(root, 'src/iframe/ui-injector.ts'),
     outFile: 'iframe/iframe-ui.js',
+  },
+  {
+    name: 'LibbyMagazine',
+    entry: resolve(root, 'src/magazine/index.ts'),
+    outFile: 'magazine/magazine.js',
   },
 ];
 
@@ -101,3 +105,4 @@ async function main() {
 }
 
 main();
+
