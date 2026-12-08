@@ -132,6 +132,54 @@ function assertReleaseToolContract(ci, packageJson) {
 }
 
 const expectedNativeSelectors = {
+  'node_modules/@parcel/watcher-linux-arm-glibc': {
+    optional: true,
+    os: ['linux'],
+    cpu: ['arm'],
+    libc: ['glibc'],
+  },
+  'node_modules/@parcel/watcher-linux-arm-musl': {
+    optional: true,
+    os: ['linux'],
+    cpu: ['arm'],
+    libc: ['musl'],
+  },
+  'node_modules/@parcel/watcher-linux-arm64-glibc': {
+    optional: true,
+    os: ['linux'],
+    cpu: ['arm64'],
+    libc: ['glibc'],
+  },
+  'node_modules/@parcel/watcher-linux-arm64-musl': {
+    optional: true,
+    os: ['linux'],
+    cpu: ['arm64'],
+    libc: ['musl'],
+  },
+  'node_modules/@parcel/watcher-linux-x64-glibc': {
+    optional: true,
+    os: ['linux'],
+    cpu: ['x64'],
+    libc: ['glibc'],
+  },
+  'node_modules/@parcel/watcher-linux-x64-musl': {
+    optional: true,
+    os: ['linux'],
+    cpu: ['x64'],
+    libc: ['musl'],
+  },
+  'node_modules/@unrs/resolver-binding-linux-loong64-gnu': {
+    optional: true,
+    os: ['linux'],
+    cpu: ['loong64'],
+    libc: ['glibc'],
+  },
+  'node_modules/@unrs/resolver-binding-linux-loong64-musl': {
+    optional: true,
+    os: ['linux'],
+    cpu: ['loong64'],
+    libc: ['musl'],
+  },
   'node_modules/@rolldown/binding-linux-arm64-gnu': {
     optional: true,
     os: ['linux'],
@@ -249,10 +297,10 @@ function assertNativeSelectorContract(packageLock) {
     .map(([packagePath]) => packagePath)
     .sort();
 
-  assert.equal(expectedPaths.length, 18);
+  assert.equal(expectedPaths.length, 26);
   assert.equal(
     expectedPaths.filter((packagePath) => packagePath.includes('@unrs/resolver-binding')).length,
-    8
+    10
   );
   assert.deepEqual(actualPaths, expectedPaths, 'libc-bearing native package set');
 
