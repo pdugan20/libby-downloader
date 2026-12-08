@@ -55,7 +55,7 @@ export async function writeAtomicOutput(
     if (!staged || staged.size === 0)
       throw new Error('Media tool did not produce a complete nonempty output');
     if (existing) await fs.chmod(stagedPath, existing.mode & 0o777);
-    const handle = await fs.open(stagedPath, 'r');
+    const handle = await fs.open(stagedPath, 'r+');
     try {
       await handle.sync();
     } finally {

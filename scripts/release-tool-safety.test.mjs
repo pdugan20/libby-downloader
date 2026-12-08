@@ -1,3 +1,4 @@
+import { pathToFileURL } from 'node:url';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { createRequire } from 'node:module';
@@ -300,7 +301,7 @@ test('the release CLI preserves dry-run state and its version/changelog/manifest
       GIT_CONFIG_GLOBAL: '/dev/null',
       GIT_CONFIG_NOSYSTEM: '1',
       GIT_TERMINAL_PROMPT: '0',
-      NODE_OPTIONS: `--import=${deny}`,
+      NODE_OPTIONS: `--import=${pathToFileURL(deny).href}`,
     };
     function git(args, cwd = fixture) {
       const result = spawnSync('git', args, {

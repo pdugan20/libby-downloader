@@ -171,7 +171,9 @@ it('commits successful tags only after staging and preserves restrictive mode', 
   });
   await new MetadataService().embedToFile(chapter, tags);
   expect(await fs.readFile(chapter, 'utf8')).toBe('tag:original chapter');
-  expect((await fs.stat(chapter)).mode & 0o777).toBe(0o600);
+  if (process.platform !== 'win32') {
+    expect((await fs.stat(chapter)).mode & 0o777).toBe(0o600);
+  }
 });
 it('preserves both originals if the final rename fails', async () => {
   jest

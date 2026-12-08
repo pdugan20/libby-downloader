@@ -187,7 +187,7 @@ describe('MergeService', () => {
       const result = await mergeService.mergeFolder('/test/book', { force: true });
 
       expect(mockFs.unlink).not.toHaveBeenCalled();
-      expect(result.outputPath).toBe('/test/book/Sample Audiobook.m4b');
+      expect(result.outputPath).toMatch(/[\\/]test[\\/]book[\\/]Sample Audiobook\.m4b$/);
     });
 
     it('should handle cover art download failure gracefully', async () => {
