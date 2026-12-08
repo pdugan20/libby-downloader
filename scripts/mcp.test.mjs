@@ -229,7 +229,7 @@ async function bounded(promise, description) {
 }
 
 test('stdin EOF and SIGTERM abort a stalled cover fetch and exit without leaving media work', async () => {
-  for (const mode of ['eof', 'signal']) {
+  for (const mode of process.platform === 'win32' ? ['eof'] : ['eof', 'signal']) {
     const dataDir = await fs.mkdtemp(path.join(os.tmpdir(), 'libby-mcp-shutdown-'));
     const book = 'Stalled Cover (222)';
     let requested;
@@ -261,7 +261,8 @@ test('stdin EOF and SIGTERM abort a stalled cover fetch and exit without leaving
         await bounded(arrived, 'cover fetch');
         if (mode === 'eof') child.stdin.end();
         else child.kill('SIGTERM');
-        assert.equal((await bounded(exited, 'server shutdown'))[0], 0);
+        const [code, signal] = await bounded(exited, 'server shutdown');
+        assert.equal(code, 0, `mode=${mode}, exitCode=${code}, signal=${signal}`);
       });
     } finally {
       http.closeAllConnections();
@@ -271,53 +272,60 @@ test('stdin EOF and SIGTERM abort a stalled cover fetch and exit without leaving
   }
 });
 
-test('shutdown kills an in-flight ffprobe subprocess during merge preparation', async () => {
-  const dataDir = await fs.mkdtemp(path.join(os.tmpdir(), 'libby-mcp-probe-'));
-  const book = 'Stalled Probe (222)';
-  const pidFile = path.join(dataDir, 'probe.pid');
-  const probe = path.join(dataDir, 'probe.cjs');
-  await fs.writeFile(
-    probe,
-    `#!${process.execPath}\nrequire('node:fs').writeFileSync(${JSON.stringify(pidFile)}, String(process.pid));\nsetInterval(() => {}, 1000);\n`,
-    { mode: 0o700 }
-  );
-  await fs.mkdir(path.join(dataDir, book));
-  await fs.writeFile(path.join(dataDir, book, 'chapter-001.mp3'), 'fixture');
-  await fs.writeFile(
-    path.join(dataDir, book, 'metadata.json'),
-    JSON.stringify({
-      metadata: { title: 'Stalled Probe', authors: ['Fixture Author'] },
-      chapters: [{ index: 0, title: 'First', duration: 1 }],
-    })
-  );
-  let probePid;
-  try {
-    await withRawServer(dataDir, { FFPROBE_PATH: probe }, async (child, request, exited) => {
-      await request('tools/call', { name: 'merge_book', arguments: { book } });
-      await bounded(
-        (async () => {
-          for (let attempt = 0; attempt < 400; attempt++) {
-            try {
-              probePid = Number(await fs.readFile(pidFile, 'utf8'));
-              return;
-            } catch {
-              await new Promise((resolve) => setTimeout(resolve, 10));
+test(
+  'shutdown kills an in-flight ffprobe subprocess during merge preparation',
+  {
+    skip:
+      process.platform === 'win32' ? 'Unix executable fixture is not supported on Windows' : false,
+  },
+  async () => {
+    const dataDir = await fs.mkdtemp(path.join(os.tmpdir(), 'libby-mcp-probe-'));
+    const book = 'Stalled Probe (222)';
+    const pidFile = path.join(dataDir, 'probe.pid');
+    const probe = path.join(dataDir, 'probe.cjs');
+    await fs.writeFile(
+      probe,
+      `#!${process.execPath}\nrequire('node:fs').writeFileSync(${JSON.stringify(pidFile)}, String(process.pid));\nsetInterval(() => {}, 1000);\n`,
+      { mode: 0o700 }
+    );
+    await fs.mkdir(path.join(dataDir, book));
+    await fs.writeFile(path.join(dataDir, book, 'chapter-001.mp3'), 'fixture');
+    await fs.writeFile(
+      path.join(dataDir, book, 'metadata.json'),
+      JSON.stringify({
+        metadata: { title: 'Stalled Probe', authors: ['Fixture Author'] },
+        chapters: [{ index: 0, title: 'First', duration: 1 }],
+      })
+    );
+    let probePid;
+    try {
+      await withRawServer(dataDir, { FFPROBE_PATH: probe }, async (child, request, exited) => {
+        await request('tools/call', { name: 'merge_book', arguments: { book } });
+        await bounded(
+          (async () => {
+            for (let attempt = 0; attempt < 400; attempt++) {
+              try {
+                probePid = Number(await fs.readFile(pidFile, 'utf8'));
+                return;
+              } catch {
+                await new Promise((resolve) => setTimeout(resolve, 10));
+              }
             }
-          }
-          throw new Error('ffprobe did not start');
-        })(),
-        'ffprobe start'
-      );
-      child.kill('SIGTERM');
-      assert.equal((await bounded(exited, 'probe shutdown'))[0], 0);
-      assert.throws(() => process.kill(probePid, 0), { code: 'ESRCH' });
-    });
-  } finally {
-    if (probePid) {
-      try {
-        process.kill(probePid, 'SIGKILL');
-      } catch {}
+            throw new Error('ffprobe did not start');
+          })(),
+          'ffprobe start'
+        );
+        child.kill('SIGTERM');
+        assert.equal((await bounded(exited, 'probe shutdown'))[0], 0);
+        assert.throws(() => process.kill(probePid, 0), { code: 'ESRCH' });
+      });
+    } finally {
+      if (probePid) {
+        try {
+          process.kill(probePid, 'SIGKILL');
+        } catch {}
+      }
+      await fs.rm(dataDir, { recursive: true, force: true });
     }
-    await fs.rm(dataDir, { recursive: true, force: true });
   }
-});
+);

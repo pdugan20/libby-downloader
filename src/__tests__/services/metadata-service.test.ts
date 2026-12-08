@@ -82,7 +82,7 @@ describe('MetadataService', () => {
           album: 'Sample Audiobook',
           genre: 'Audiobook',
         }),
-        '/test/book/chapter-1.mp3'
+        expect.stringMatching(/[\\/]test[\\/]book[\\/]chapter-1\.mp3$/)
       );
     });
 
@@ -119,7 +119,7 @@ describe('MetadataService', () => {
           album: 'Custom Title',
           artist: 'Custom Author',
         }),
-        '/test/book/chapter-1.mp3'
+        expect.stringMatching(/[\\/]test[\\/]book[\\/]chapter-1\.mp3$/)
       );
     });
 
@@ -209,7 +209,7 @@ describe('MetadataService', () => {
         expect.objectContaining({
           performerInfo: 'Narrator One, Narrator Two',
         }),
-        '/test/book/chapter-1.mp3'
+        expect.stringMatching(/[\\/]test[\\/]book[\\/]chapter-1\.mp3$/)
       );
     });
 
