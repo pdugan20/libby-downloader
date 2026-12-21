@@ -8,7 +8,7 @@ A Chrome extension and CLI for downloading audiobooks from Libby for offline lis
 
 ## Setup
 
-Requires Node.js 24.19+ (24.x), npm 11.19+ (11.x), and Chrome. CLI and MCP users also need `ffprobe` from FFmpeg on their PATH.
+Requires Node.js 26.15+ (26.x), npm 11.19+ (11.x), and Chrome. CLI and MCP users also need `ffprobe` from FFmpeg on their PATH.
 
 ```bash
 git clone https://github.com/pdugan20/libby-downloader.git

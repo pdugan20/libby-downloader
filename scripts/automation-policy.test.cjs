@@ -529,9 +529,9 @@ test('CI enforces the ownership contract and releases remain tag-only', () => {
   assert.match(ci, /node --test scripts\/automation-policy\.test\.cjs/);
   assertTagOnlyReleaseWorkflow(release);
   assert.match(release, /permissions:\s*\n\s*contents:\s*write/);
-  assert.equal(nodeVersion, '24.19.0');
+  assert.equal(nodeVersion, '26.15.1');
   assert.deepEqual(packageJson.engines, {
-    node: '>=24.19.0 <25',
+    node: '>=26.15.1 <27',
     npm: '>=11.19.0 <12',
   });
   assert.equal(packageJson.packageManager, 'npm@11.19.0');
