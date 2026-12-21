@@ -292,21 +292,58 @@ const automaticRuleContracts = [
   },
   {
     matchManagers: ['npm'],
-    matchDepTypes: ['overrides'],
+    matchCurrentVersion: '/^0\\./',
     matchUpdateTypes: ['patch'],
     minimumReleaseAge: '7 days',
   },
+];
+
+// Each rule must follow the automerge rules it overrides, because Renovate
+// applies package rules in order.
+const manualRuleContracts = [
   {
     matchManagers: ['github-actions'],
     matchUpdateTypes: ['patch', 'minor'],
     groupName: 'github actions',
     minimumReleaseAge: '14 days',
+    automerge: false,
+  },
+  {
+    matchManagers: ['github-actions'],
+    matchPackageNames: ['codecov/codecov-action'],
+    matchUpdateTypes: ['patch', 'minor'],
+    groupName: 'Codecov action',
+    dependencyDashboardApproval: true,
+    automerge: false,
   },
   {
     matchManagers: ['npm'],
-    matchCurrentVersion: '/^0\\./',
-    matchUpdateTypes: ['patch'],
-    minimumReleaseAge: '7 days',
+    matchPackageNames: [
+      '@ffmpeg-installer/ffmpeg',
+      'esbuild',
+      'jest',
+      'jest-environment-jsdom',
+      'tsx',
+      'vite',
+    ],
+    matchUpdateTypes: ['patch', 'minor'],
+    groupName: 'native lockfile packages',
+    dependencyDashboardApproval: true,
+    automerge: false,
+  },
+  {
+    matchManagers: ['npm'],
+    matchPackageNames: ['release-it', '@release-it/conventional-changelog'],
+    matchUpdateTypes: ['patch', 'minor'],
+    groupName: 'release tooling',
+    dependencyDashboardApproval: true,
+    automerge: false,
+  },
+  {
+    matchManagers: ['npm'],
+    matchDepTypes: ['overrides'],
+    dependencyDashboardApproval: true,
+    automerge: false,
   },
 ];
 
@@ -343,15 +380,6 @@ function assertRenovateRoutinePolicy(config) {
   const preOneExceptionRules = config.packageRules.filter(
     (rule) => rule.matchCurrentVersion === '/^0\\./' && rule.matchUpdateTypes?.includes('minor')
   );
-  const overridePatchRules = config.packageRules.filter(
-    (rule) =>
-      rule.matchDepTypes?.includes('overrides') &&
-      rule.matchUpdateTypes?.includes('patch') &&
-      rule.automerge === true
-  );
-  const overrideMinorRules = config.packageRules.filter(
-    (rule) => rule.matchDepTypes?.includes('overrides') && rule.matchUpdateTypes?.includes('minor')
-  );
   const pinDigestRules = config.packageRules.filter(
     (rule) =>
       JSON.stringify(rule.matchUpdateTypes) === JSON.stringify(['digest', 'pin', 'pinDigest'])
@@ -370,7 +398,7 @@ function assertRenovateRoutinePolicy(config) {
   assert.deepEqual(
     automergeRules.map(automaticRuleContract),
     automaticRuleContracts,
-    'automerge rules must remain exactly within the proven npm and Actions scopes'
+    'automerge rules must remain exactly within the proven npm scopes'
   );
   for (const [index, rule] of automergeRules.entries()) {
     assert.deepEqual(
@@ -396,13 +424,23 @@ function assertRenovateRoutinePolicy(config) {
   assert.equal(lockMaintenanceRules.length, 1);
   assertUnconstrainedApprovalRule(lockMaintenanceRules[0], ['lockFileMaintenance']);
 
-  assert.equal(overridePatchRules.length, 1);
-  assert.deepEqual(overridePatchRules[0].matchUpdateTypes, ['patch']);
-  assert.equal(overridePatchRules[0].minimumReleaseAge, '7 days');
-  assert.equal(overrideMinorRules.length, 1);
-  assert.equal(overrideMinorRules[0].dependencyDashboardApproval, true);
-  assert.equal(overrideMinorRules[0].automerge, false);
-  assert.equal(overrideMinorRules[0].minimumReleaseAge, undefined);
+  const manualRules = config.packageRules
+    .map((rule, index) => ({ rule, index }))
+    .filter(({ rule }) => rule.matchManagers && rule.automerge === false);
+  assert.deepEqual(
+    manualRules.map(({ rule: { description, ...contract } }) => contract),
+    manualRuleContracts,
+    'actions, native packages, release tooling and overrides must stay manual'
+  );
+  const lastNpmAutomergeIndex = config.packageRules.findLastIndex(
+    (rule) => rule.automerge === true
+  );
+  assert.ok(
+    manualRules
+      .filter(({ rule }) => rule.matchManagers.includes('npm'))
+      .every(({ index }) => index > lastNpmAutomergeIndex),
+    'manual npm rules must follow every automerge rule'
+  );
 
   assert.ok(majorRules.length > 0);
   assert.ok(majorRules.every((rule) => rule.automerge === false));
@@ -417,7 +455,7 @@ function assertRenovateRoutinePolicy(config) {
   assert.equal(preOneExceptionRules[0].minimumReleaseAge, undefined);
 }
 
-test('Renovate owns only routine npm and Actions updates', () => {
+test('Renovate automerges only routine npm updates', () => {
   const config = JSON.parse(read('renovate.json'));
 
   assert.equal(config.enabled, true);
@@ -480,19 +518,21 @@ test('Renovate policy rejects unsafe update enrollment and narrowed approval gat
   });
   assert.throws(() => assertRenovateRoutinePolicy(broadNpmAutomerge), assert.AssertionError);
 
-  const unsafeOverrideMinor = clone(config);
-  const overrideMinorRule = unsafeOverrideMinor.packageRules.find(
-    (rule) => rule.matchDepTypes?.includes('overrides') && rule.matchUpdateTypes?.includes('minor')
-  );
-  overrideMinorRule.automerge = true;
-  assert.throws(() => assertRenovateRoutinePolicy(unsafeOverrideMinor), assert.AssertionError);
+  for (const [index, rule] of config.packageRules.entries()) {
+    if (!rule.matchManagers || rule.automerge !== false) continue;
+    const unsafeManualRule = clone(config);
+    unsafeManualRule.packageRules[index].automerge = true;
+    assert.throws(() => assertRenovateRoutinePolicy(unsafeManualRule), assert.AssertionError);
+  }
 
-  const youngActions = clone(config);
-  const actionsRule = youngActions.packageRules.find((rule) =>
-    rule.matchManagers?.includes('github-actions')
+  const reorderedNativeRule = clone(config);
+  const nativeIndex = reorderedNativeRule.packageRules.findIndex(
+    (rule) => rule.groupName === 'native lockfile packages'
   );
-  actionsRule.minimumReleaseAge = '7 days';
-  assert.throws(() => assertRenovateRoutinePolicy(youngActions), assert.AssertionError);
+  reorderedNativeRule.packageRules.unshift(
+    ...reorderedNativeRule.packageRules.splice(nativeIndex, 1)
+  );
+  assert.throws(() => assertRenovateRoutinePolicy(reorderedNativeRule), assert.AssertionError);
 
   const unsafePreOneMinor = clone(config);
   const preOnePatchRule = unsafePreOneMinor.packageRules.find(

@@ -47,20 +47,21 @@
       "automerge": true
     },
     {
-      "description": "Stable npm override patch updates",
-      "matchManagers": ["npm"],
-      "matchDepTypes": ["overrides"],
-      "matchUpdateTypes": ["patch"],
-      "minimumReleaseAge": "7 days",
-      "automerge": true
-    },
-    {
-      "description": "GitHub Actions non-major updates",
+      "description": "GitHub Actions non-major updates open for manual review",
       "matchManagers": ["github-actions"],
       "matchUpdateTypes": ["patch", "minor"],
       "groupName": "github actions",
       "minimumReleaseAge": "14 days",
-      "automerge": true
+      "automerge": false
+    },
+    {
+      "description": "Codecov updates change an action pin that the automation policy test asserts",
+      "matchManagers": ["github-actions"],
+      "matchPackageNames": ["codecov/codecov-action"],
+      "matchUpdateTypes": ["patch", "minor"],
+      "groupName": "Codecov action",
+      "dependencyDashboardApproval": true,
+      "automerge": false
     },
     {
       "description": "Pre-1.0 patch updates",
@@ -71,10 +72,34 @@
       "automerge": true
     },
     {
-      "description": "Override minor updates require exception handling",
+      "description": "Packages with platform-specific lockfile entries require manual review",
+      "matchManagers": ["npm"],
+      "matchPackageNames": [
+        "@ffmpeg-installer/ffmpeg",
+        "esbuild",
+        "jest",
+        "jest-environment-jsdom",
+        "tsx",
+        "vite"
+      ],
+      "matchUpdateTypes": ["patch", "minor"],
+      "groupName": "native lockfile packages",
+      "dependencyDashboardApproval": true,
+      "automerge": false
+    },
+    {
+      "description": "Release tooling requires manual review",
+      "matchManagers": ["npm"],
+      "matchPackageNames": ["release-it", "@release-it/conventional-changelog"],
+      "matchUpdateTypes": ["patch", "minor"],
+      "groupName": "release tooling",
+      "dependencyDashboardApproval": true,
+      "automerge": false
+    },
+    {
+      "description": "Security overrides require manual review",
       "matchManagers": ["npm"],
       "matchDepTypes": ["overrides"],
-      "matchUpdateTypes": ["minor"],
       "dependencyDashboardApproval": true,
       "automerge": false
     },
