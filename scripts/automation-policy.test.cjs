@@ -341,6 +341,13 @@ const manualRuleContracts = [
   },
   {
     matchManagers: ['npm'],
+    matchPackageNames: ['@modelcontextprotocol/sdk'],
+    groupName: 'MCP SDK',
+    dependencyDashboardApproval: true,
+    automerge: false,
+  },
+  {
+    matchManagers: ['npm'],
     matchDepTypes: ['overrides'],
     dependencyDashboardApproval: true,
     automerge: false,

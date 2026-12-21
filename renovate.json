@@ -97,6 +97,14 @@
       "automerge": false
     },
     {
+      "description": "Security-sensitive packages require manual review",
+      "matchManagers": ["npm"],
+      "matchPackageNames": ["@modelcontextprotocol/sdk"],
+      "groupName": "MCP SDK",
+      "dependencyDashboardApproval": true,
+      "automerge": false
+    },
+    {
       "description": "Security overrides require manual review",
       "matchManagers": ["npm"],
       "matchDepTypes": ["overrides"],
