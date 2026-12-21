@@ -1,6 +1,6 @@
 # Local MCP server
 
-Requires Node.js 26.15+ (26.x), `ffprobe` from FFmpeg on PATH, and the Chrome setup below.
+Requires Node.js 26.15.1+ (26.x), `ffprobe` from FFmpeg on PATH, and the Chrome setup below.
 
 Run `npm run build:cli`, then configure your MCP client to launch
 `node /absolute/path/to/libby-downloader/dist/mcp.js`. The server uses stdio; it
