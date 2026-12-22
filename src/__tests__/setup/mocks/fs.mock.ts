@@ -6,19 +6,19 @@ export const createFsMock = () => {
   const files = new Map<string, string>();
   const directories = new Set<string>();
 
-  const readFileMock = jest.fn((path: string) => {
+  const readFileMock = vi.fn((path: string) => {
     if (files.has(path)) {
       return Promise.resolve(files.get(path));
     }
     return Promise.reject(new Error(`ENOENT: no such file or directory, open '${path}'`));
   });
 
-  const writeFileMock = jest.fn((path: string, content: string) => {
+  const writeFileMock = vi.fn((path: string, content: string) => {
     files.set(path, content);
     return Promise.resolve();
   });
 
-  const readdirMock = jest.fn((path: string, options?: any) => {
+  const readdirMock = vi.fn((path: string, options?: any) => {
     const pathEntries: any[] = [];
 
     // Get files in this directory
@@ -52,14 +52,14 @@ export const createFsMock = () => {
     return Promise.resolve(pathEntries);
   });
 
-  const accessMock = jest.fn((path: string) => {
+  const accessMock = vi.fn((path: string) => {
     if (files.has(path) || directories.has(path)) {
       return Promise.resolve();
     }
     return Promise.reject(new Error(`ENOENT: no such file or directory, access '${path}'`));
   });
 
-  const statMock = jest.fn((path: string) => {
+  const statMock = vi.fn((path: string) => {
     if (files.has(path)) {
       return Promise.resolve({
         isDirectory: () => false,

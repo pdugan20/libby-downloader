@@ -15,9 +15,9 @@ interface ID3Tags {
 }
 
 export const createNodeID3Mock = () => {
-  const writeMock = jest.fn().mockReturnValue(true);
-  const readMock = jest.fn().mockReturnValue({});
-  const removeTagsMock = jest.fn().mockReturnValue(true);
+  const writeMock = vi.fn().mockReturnValue(true);
+  const readMock = vi.fn().mockReturnValue({});
+  const removeTagsMock = vi.fn().mockReturnValue(true);
 
   return {
     write: writeMock,

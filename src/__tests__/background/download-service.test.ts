@@ -2,6 +2,7 @@
  * Tests for download service
  */
 
+import type { Mock } from 'vitest';
 import type { Chapter } from '../../types/extension-book';
 import { DownloadService } from '../../background/download-service';
 import '../mocks/chrome.mock';
@@ -11,7 +12,7 @@ describe('DownloadService', () => {
 
   beforeEach(() => {
     service = new DownloadService();
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   describe('downloadChapter', () => {
@@ -60,7 +61,7 @@ describe('DownloadService', () => {
     });
 
     it('should handle download failures', async () => {
-      (chrome.downloads.download as jest.Mock).mockRejectedValueOnce(new Error('Network error'));
+      (chrome.downloads.download as Mock).mockRejectedValueOnce(new Error('Network error'));
 
       await expect(service.downloadChapter(mockChapter, 'Test Book', 0)).rejects.toThrow(
         'Network error'
@@ -85,7 +86,7 @@ describe('DownloadService', () => {
     ];
 
     it('should download all chapters successfully', async () => {
-      const progressCallback = jest.fn();
+      const progressCallback = vi.fn();
       const result = await service.downloadAllChapters(mockChapters, 'Test Book', progressCallback);
 
       expect(result.completed).toBe(2);
@@ -99,7 +100,7 @@ describe('DownloadService', () => {
     });
 
     it('should continue on individual chapter failure', async () => {
-      (chrome.downloads.download as jest.Mock)
+      (chrome.downloads.download as Mock)
         .mockResolvedValueOnce(1) // First chapter succeeds
         .mockRejectedValueOnce(new Error('Failed')); // Second chapter fails
 

@@ -4,8 +4,8 @@
 
 export const mockChrome = {
   downloads: {
-    download: jest.fn().mockResolvedValue(1),
-    search: jest.fn().mockResolvedValue([
+    download: vi.fn().mockResolvedValue(1),
+    search: vi.fn().mockResolvedValue([
       {
         id: 1,
         state: 'complete',
@@ -13,17 +13,17 @@ export const mockChrome = {
       },
     ]),
     onChanged: {
-      addListener: jest.fn(),
+      addListener: vi.fn(),
     },
   },
   runtime: {
-    sendMessage: jest.fn().mockResolvedValue({ success: true }),
+    sendMessage: vi.fn().mockResolvedValue({ success: true }),
     onMessage: {
-      addListener: jest.fn(),
+      addListener: vi.fn(),
     },
   },
   tabs: {
-    sendMessage: jest.fn().mockResolvedValue({}),
+    sendMessage: vi.fn().mockResolvedValue({}),
   },
 };
 

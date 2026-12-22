@@ -14,12 +14,8 @@
     "noFallthroughCasesInSwitch": true,
     "noImplicitReturns": true,
 
-    // Emit
-    "declaration": true,
-    "declarationMap": true,
-    "sourceMap": true,
-    "outDir": "./dist",
-    "removeComments": false,
+    // tsconfig.build.json emits the CLI. This config checks everything, tests included.
+    "noEmit": true,
 
     // Interop Constraints
     "esModuleInterop": true,
@@ -31,9 +27,8 @@
     // Skip Lib Check
     "skipLibCheck": true,
 
-    // Type Roots - Chrome API types
-    "typeRoots": ["./node_modules/@types"],
-    "types": ["chrome", "node", "jest"]
+    // Ambient types for Chrome APIs, Node.js and test globals
+    "types": ["chrome", "node", "vitest/globals"]
   },
   "include": [
     "src/**/*",

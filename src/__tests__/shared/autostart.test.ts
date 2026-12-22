@@ -5,7 +5,7 @@
 import { AUTOSTART_HASH, consumeAutostartRequest } from '../../shared/autostart';
 
 function fakeHistory() {
-  return { state: { route: 'loan' }, replaceState: jest.fn() };
+  return { state: { route: 'loan' }, replaceState: vi.fn() };
 }
 
 describe('consumeAutostartRequest', () => {

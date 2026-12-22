@@ -1,5 +1,5 @@
 /**
- * @jest-environment-options {"url": "https://libbyapp.com"}
+ * @vitest-environment-options {"url": "https://libbyapp.com"}
  */
 
 import type { BookData } from '../../types/extension-book';

@@ -1,5 +1,5 @@
 /**
- * @jest-environment-options {"url": "https://dewey-abc.listen.libbyapp.com/"}
+ * @vitest-environment-options {"url": "https://dewey-abc.listen.libbyapp.com/"}
  */
 
 import { MessageTypes } from '../../types/messages';
@@ -58,7 +58,7 @@ describe('iframe UI injector', () => {
   });
 
   it('notifies the parent when the download button is clicked', () => {
-    const postMessage = jest.spyOn(window.parent, 'postMessage').mockImplementation(() => {});
+    const postMessage = vi.spyOn(window.parent, 'postMessage').mockImplementation(() => {});
     document.querySelector<HTMLButtonElement>('#libby-downloader-button')?.click();
     expect(postMessage).toHaveBeenCalledWith(
       { type: MessageTypes.LIBBY_DOWNLOADER_BUTTON_CLICKED },

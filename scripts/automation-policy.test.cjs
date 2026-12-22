@@ -168,54 +168,6 @@ const expectedNativeSelectors = {
     cpu: ['x64'],
     libc: ['musl'],
   },
-  'node_modules/@unrs/resolver-binding-linux-arm64-gnu': {
-    optional: true,
-    os: ['linux'],
-    cpu: ['arm64'],
-    libc: ['glibc'],
-  },
-  'node_modules/@unrs/resolver-binding-linux-arm64-musl': {
-    optional: true,
-    os: ['linux'],
-    cpu: ['arm64'],
-    libc: ['musl'],
-  },
-  'node_modules/@unrs/resolver-binding-linux-ppc64-gnu': {
-    optional: true,
-    os: ['linux'],
-    cpu: ['ppc64'],
-    libc: ['glibc'],
-  },
-  'node_modules/@unrs/resolver-binding-linux-riscv64-gnu': {
-    optional: true,
-    os: ['linux'],
-    cpu: ['riscv64'],
-    libc: ['glibc'],
-  },
-  'node_modules/@unrs/resolver-binding-linux-riscv64-musl': {
-    optional: true,
-    os: ['linux'],
-    cpu: ['riscv64'],
-    libc: ['musl'],
-  },
-  'node_modules/@unrs/resolver-binding-linux-s390x-gnu': {
-    optional: true,
-    os: ['linux'],
-    cpu: ['s390x'],
-    libc: ['glibc'],
-  },
-  'node_modules/@unrs/resolver-binding-linux-x64-gnu': {
-    optional: true,
-    os: ['linux'],
-    cpu: ['x64'],
-    libc: ['glibc'],
-  },
-  'node_modules/@unrs/resolver-binding-linux-x64-musl': {
-    optional: true,
-    os: ['linux'],
-    cpu: ['x64'],
-    libc: ['musl'],
-  },
   'node_modules/lightningcss-linux-arm64-gnu': {
     optional: true,
     os: ['linux'],
@@ -249,11 +201,7 @@ function assertNativeSelectorContract(packageLock) {
     .map(([packagePath]) => packagePath)
     .sort();
 
-  assert.equal(expectedPaths.length, 18);
-  assert.equal(
-    expectedPaths.filter((packagePath) => packagePath.includes('@unrs/resolver-binding')).length,
-    8
-  );
+  assert.equal(expectedPaths.length, 10);
   assert.deepEqual(actualPaths, expectedPaths, 'libc-bearing native package set');
 
   for (const [packagePath, expected] of Object.entries(expectedNativeSelectors)) {
@@ -320,11 +268,11 @@ const manualRuleContracts = [
     matchManagers: ['npm'],
     matchPackageNames: [
       '@ffmpeg-installer/ffmpeg',
+      '@vitest/coverage-istanbul',
       'esbuild',
-      'jest',
-      'jest-environment-jsdom',
       'tsx',
       'vite',
+      'vitest',
     ],
     matchUpdateTypes: ['patch', 'minor'],
     groupName: 'native lockfile packages',
@@ -661,8 +609,8 @@ test('native selector policy rejects optional, OS, CPU, and libc loss', () => {
   const mutations = [
     ['node_modules/@rolldown/binding-linux-arm64-gnu', 'optional'],
     ['node_modules/lightningcss-linux-arm64-musl', 'os'],
-    ['node_modules/@unrs/resolver-binding-linux-riscv64-gnu', 'cpu'],
-    ['node_modules/@unrs/resolver-binding-linux-x64-musl', 'libc'],
+    ['node_modules/lightningcss-linux-x64-gnu', 'cpu'],
+    ['node_modules/@rolldown/binding-linux-x64-musl', 'libc'],
   ];
 
   for (const [packagePath, selector] of mutations) {

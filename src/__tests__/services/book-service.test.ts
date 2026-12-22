@@ -2,25 +2,26 @@
  * Tests for BookService
  */
 
+import type { Mocked, MockedFunction } from 'vitest';
 import { BookService } from '../../services/book-service';
 import { createMockBooks, createMockBookInfo } from '../setup/fixtures/books.fixture';
 
 // Mock fs module
-jest.mock('fs', () => ({
+vi.mock('fs', () => ({
   promises: {
-    access: jest.fn(),
-    readdir: jest.fn(),
-    readFile: jest.fn(),
-    stat: jest.fn(),
+    access: vi.fn(),
+    readdir: vi.fn(),
+    readFile: vi.fn(),
+    stat: vi.fn(),
   },
 }));
 
-jest.mock('child_process', () => ({
-  execFile: jest.fn(),
+vi.mock('child_process', () => ({
+  execFile: vi.fn(),
 }));
 
-jest.mock('util', () => ({
-  promisify: jest.fn((fn) => fn),
+vi.mock('util', () => ({
+  promisify: vi.fn((fn) => fn),
 }));
 
 import { promises as fs } from 'fs';
@@ -30,12 +31,12 @@ import * as path from 'path';
 
 describe('BookService', () => {
   let bookService: BookService;
-  const mockFs = fs as jest.Mocked<typeof fs>;
-  const mockExecFile = execFile as jest.MockedFunction<typeof execFile>;
+  const mockFs = fs as Mocked<typeof fs>;
+  const mockExecFile = execFile as MockedFunction<typeof execFile>;
 
   beforeEach(() => {
     bookService = new BookService();
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   describe('getDownloadsFolder', () => {
@@ -64,7 +65,7 @@ describe('BookService', () => {
       ] as any);
 
       // Mock analyzeBook to return valid books
-      jest.spyOn(bookService, 'analyzeBook').mockImplementation(async (bookPath, name) => {
+      vi.spyOn(bookService, 'analyzeBook').mockImplementation(async (bookPath, name) => {
         if (name === 'Book1' || name === 'Book2') {
           return createMockBookInfo({ name, path: bookPath });
         }
@@ -85,7 +86,7 @@ describe('BookService', () => {
         { name: 'NewBook', isDirectory: () => true, isFile: () => false },
       ] as any);
 
-      jest.spyOn(bookService, 'analyzeBook').mockImplementation(async (bookPath, name) => {
+      vi.spyOn(bookService, 'analyzeBook').mockImplementation(async (bookPath, name) => {
         return createMockBookInfo({
           name,
           path: bookPath,
@@ -186,7 +187,7 @@ describe('BookService', () => {
   describe('findBook', () => {
     it('should find book by index', async () => {
       const mockBooks = createMockBooks(3);
-      jest.spyOn(bookService, 'discoverBooks').mockResolvedValue(mockBooks);
+      vi.spyOn(bookService, 'discoverBooks').mockResolvedValue(mockBooks);
 
       const result = await bookService.findBook('2');
 
@@ -195,7 +196,7 @@ describe('BookService', () => {
 
     it('should find book by exact name', async () => {
       const mockBooks = createMockBooks(3);
-      jest.spyOn(bookService, 'discoverBooks').mockResolvedValue(mockBooks);
+      vi.spyOn(bookService, 'discoverBooks').mockResolvedValue(mockBooks);
 
       const result = await bookService.findBook('Book 1');
 
@@ -204,7 +205,7 @@ describe('BookService', () => {
 
     it('should find book by case-insensitive match', async () => {
       const mockBooks = createMockBooks(3);
-      jest.spyOn(bookService, 'discoverBooks').mockResolvedValue(mockBooks);
+      vi.spyOn(bookService, 'discoverBooks').mockResolvedValue(mockBooks);
 
       const result = await bookService.findBook('book 1');
 
@@ -213,7 +214,7 @@ describe('BookService', () => {
 
     it('should find book by partial match', async () => {
       const mockBooks = createMockBooks(3);
-      jest.spyOn(bookService, 'discoverBooks').mockResolvedValue(mockBooks);
+      vi.spyOn(bookService, 'discoverBooks').mockResolvedValue(mockBooks);
 
       const result = await bookService.findBook('book');
 
@@ -221,7 +222,7 @@ describe('BookService', () => {
     });
 
     it('should return null if no match found', async () => {
-      jest.spyOn(bookService, 'discoverBooks').mockResolvedValue(createMockBooks(3));
+      vi.spyOn(bookService, 'discoverBooks').mockResolvedValue(createMockBooks(3));
 
       const result = await bookService.findBook('NonExistent');
 

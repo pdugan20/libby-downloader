@@ -2,28 +2,29 @@
  * Tests for FileService
  */
 
+import type { Mocked } from 'vitest';
 import { FileService } from '../../services/file-service';
 import { promises as fs } from 'fs';
 import * as path from 'path';
 
 // Mock fs
-jest.mock('fs', () => ({
+vi.mock('fs', () => ({
   promises: {
-    access: jest.fn(),
-    readFile: jest.fn(),
-    writeFile: jest.fn(),
-    readdir: jest.fn(),
-    stat: jest.fn(),
+    access: vi.fn(),
+    readFile: vi.fn(),
+    writeFile: vi.fn(),
+    readdir: vi.fn(),
+    stat: vi.fn(),
   },
 }));
 
 describe('FileService', () => {
   let fileService: FileService;
-  const mockFs = fs as jest.Mocked<typeof fs>;
+  const mockFs = fs as Mocked<typeof fs>;
 
   beforeEach(() => {
     fileService = new FileService();
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   describe('exists', () => {

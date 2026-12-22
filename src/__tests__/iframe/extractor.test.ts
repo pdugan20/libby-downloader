@@ -2,6 +2,7 @@
  * Tests for the player-frame extractor against a fake Libby player
  */
 
+import type { Mock, MockInstance } from 'vitest';
 import { MessageTypes } from '../../types/messages';
 import '../../iframe/extractor';
 
@@ -16,9 +17,9 @@ interface FakeComponent {
 
 let entries: Array<{ name: string }>;
 let components: FakeComponent[];
-let seek: jest.Mock;
-let disconnect: jest.Mock;
-let postMessage: jest.SpyInstance;
+let seek: Mock;
+let disconnect: Mock;
+let postMessage: MockInstance;
 
 beforeEach(() => {
   entries = [];
@@ -28,7 +29,7 @@ beforeEach(() => {
     durationMilliseconds: 60_000,
   }));
   // The player requests a part's signed URL when it seeks into that part
-  seek = jest.fn((component: FakeComponent, ms: number) => {
+  seek = vi.fn((component: FakeComponent, ms: number) => {
     entries.push({
       name: `${location.origin}/${component.meta.path}?cmpt=token-${component.spinePosition}-${ms}`,
     });
@@ -47,21 +48,23 @@ beforeEach(() => {
         at: ({ floc }: { floc: number }) => ({
           component: components[Math.floor(floc)],
           componentMilliseconds: Math.round((floc % 1) * 60_000),
-          seek: jest.fn(),
+          seek: vi.fn(),
         }),
       },
     },
   };
 
   Object.defineProperty(performance, 'getEntriesByType', {
-    value: jest.fn(() => entries),
+    value: vi.fn(() => entries),
     configurable: true,
   });
-  disconnect = jest.fn();
-  (globalThis as unknown as { PerformanceObserver: unknown }).PerformanceObserver = jest
+  disconnect = vi.fn();
+  (globalThis as unknown as { PerformanceObserver: unknown }).PerformanceObserver = vi
     .fn()
-    .mockImplementation(() => ({ observe: jest.fn(), disconnect }));
-  postMessage = jest.spyOn(window, 'postMessage').mockImplementation(() => undefined);
+    .mockImplementation(function () {
+      return { observe: vi.fn(), disconnect };
+    });
+  postMessage = vi.spyOn(window, 'postMessage').mockImplementation(() => undefined);
 });
 
 afterEach(() => {
