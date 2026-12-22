@@ -2,6 +2,7 @@
  * Tests for starting and watching a libby download
  */
 
+import type { Mock } from 'vitest';
 import { promises as fs } from 'fs';
 import * as os from 'os';
 import * as path from 'path';
@@ -15,19 +16,19 @@ import {
   openInChrome,
 } from '../../services/loan-download-service';
 
-jest.mock('child_process', () => ({ execFile: jest.fn(), spawn: jest.fn() }));
+vi.mock('child_process', () => ({ execFile: vi.fn(), spawn: vi.fn() }));
 
 describe('openInChrome', () => {
   const platform = process.platform;
   afterEach(() => {
     Object.defineProperty(process, 'platform', { value: platform });
-    jest.resetAllMocks();
+    vi.resetAllMocks();
   });
 
   it('resolves when a Linux browser starts, without waiting for it to exit', async () => {
     Object.defineProperty(process, 'platform', { value: 'linux' });
-    const child = Object.assign(new EventEmitter(), { unref: jest.fn() });
-    (spawn as jest.Mock).mockReturnValue(child);
+    const child = Object.assign(new EventEmitter(), { unref: vi.fn() });
+    (spawn as Mock).mockReturnValue(child);
     const opened = openInChrome('https://libbyapp.com/open/loan/111/222');
     expect(spawn).toHaveBeenCalledWith('google-chrome', expect.any(Array), {
       detached: true,
@@ -41,8 +42,8 @@ describe('openInChrome', () => {
 
   it('reports a missing Linux browser executable', async () => {
     Object.defineProperty(process, 'platform', { value: 'linux' });
-    const child = Object.assign(new EventEmitter(), { unref: jest.fn() });
-    (spawn as jest.Mock).mockReturnValue(child);
+    const child = Object.assign(new EventEmitter(), { unref: vi.fn() });
+    (spawn as Mock).mockReturnValue(child);
     const opened = openInChrome('https://libbyapp.com/open/loan/111/222');
     child.emit('error', new Error('spawn google-chrome ENOENT'));
     await expect(opened).rejects.toThrow("Couldn't open Chrome");

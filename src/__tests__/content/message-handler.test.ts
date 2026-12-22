@@ -2,6 +2,7 @@
  * Tests for the content script's message handling
  */
 
+import type { Mock, MockInstance } from 'vitest';
 import '../mocks/chrome.mock';
 import { MessageHandler } from '../../content/message-handler';
 import type { UIManager } from '../../content/ui-manager';
@@ -10,12 +11,12 @@ import { MessageTypes } from '../../types/messages';
 const PLAYER_ORIGIN = 'https://dewey-abc.listen.libbyapp.com';
 
 const uiManager = {
-  setIframe: jest.fn(),
-  updateState: jest.fn(),
-  showError: jest.fn(),
-  resetAfterDelay: jest.fn(),
+  setIframe: vi.fn(),
+  updateState: vi.fn(),
+  showError: vi.fn(),
+  resetAfterDelay: vi.fn(),
 };
-let iframePost: jest.SpyInstance;
+let iframePost: MockInstance;
 
 function fromPlayer(data: Record<string, unknown>): void {
   window.dispatchEvent(new MessageEvent('message', { data, origin: PLAYER_ORIGIN }));
@@ -30,23 +31,23 @@ function extractionRequests(): number {
 beforeAll(() => {
   document.body.innerHTML = `<iframe src="${PLAYER_ORIGIN}/?d=x"></iframe>`;
   const iframe = document.querySelector('iframe') as HTMLIFrameElement;
-  iframePost = jest
+  iframePost = vi
     .spyOn(iframe.contentWindow as Window, 'postMessage')
     .mockImplementation(() => undefined);
   new MessageHandler(uiManager as unknown as UIManager).setupListeners();
 });
 
 beforeEach(() => {
-  jest.useFakeTimers();
+  vi.useFakeTimers();
   iframePost.mockClear();
-  (chrome.runtime.sendMessage as jest.Mock).mockClear();
+  (chrome.runtime.sendMessage as Mock).mockClear();
   Object.values(uiManager).forEach((fn) => fn.mockClear());
 });
 
 afterEach(() => {
   // Finish any request so the next test starts idle
   fromPlayer({ type: MessageTypes.EXTRACTION_ERROR, error: 'reset' });
-  jest.useRealTimers();
+  vi.useRealTimers();
 });
 
 describe('MessageHandler', () => {
@@ -60,13 +61,13 @@ describe('MessageHandler', () => {
   it('keeps waiting while progress arrives and gives up when it stops', () => {
     fromPlayer({ type: MessageTypes.LIBBY_DOWNLOADER_BUTTON_CLICKED });
 
-    jest.advanceTimersByTime(15_000);
+    vi.advanceTimersByTime(15_000);
     fromPlayer({ type: MessageTypes.EXTRACTION_PROGRESS, progress: { completed: 3, total: 49 } });
-    jest.advanceTimersByTime(15_000);
+    vi.advanceTimersByTime(15_000);
     expect(uiManager.showError).not.toHaveBeenCalled();
     expect(uiManager.updateState).toHaveBeenCalledWith('extracting', { completed: 3, total: 49 });
 
-    jest.advanceTimersByTime(6_000);
+    vi.advanceTimersByTime(6_000);
     expect(uiManager.showError).toHaveBeenCalledWith(
       expect.stringContaining('Libby stopped responding')
     );

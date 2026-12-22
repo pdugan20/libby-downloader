@@ -2,53 +2,52 @@
  * Tests for MetadataService
  */
 
+import type { Mocked, MockedFunction } from 'vitest';
 import { MetadataService } from '../../services/metadata-service';
 import { createMetadataJsonString } from '../setup/fixtures/metadata.fixture';
 
 // Mock dependencies
-jest.mock('fs', () => ({
+vi.mock('fs', () => ({
   promises: {
-    readFile: jest.fn(),
-    writeFile: jest.fn(),
-    copyFile: jest.fn(),
-    readdir: jest.fn(),
-    stat: jest.fn(),
+    readFile: vi.fn(),
+    writeFile: vi.fn(),
+    copyFile: vi.fn(),
+    readdir: vi.fn(),
+    stat: vi.fn(),
   },
 }));
 
-jest.mock('../../utils/atomic-output', () => ({
-  assertRegularChild: jest.fn(async () => {}),
-  writeAtomicOutput: jest.fn(
-    async (destination: string, write: (file: string) => Promise<void>) => {
-      await write(destination);
-      return 1;
-    }
-  ),
+vi.mock('../../utils/atomic-output', () => ({
+  assertRegularChild: vi.fn(async () => {}),
+  writeAtomicOutput: vi.fn(async (destination: string, write: (file: string) => Promise<void>) => {
+    await write(destination);
+    return 1;
+  }),
 }));
 
-jest.mock('node-id3', () => ({
+vi.mock('node-id3', () => ({
   __esModule: true,
   default: {
-    write: jest.fn(() => true),
-    read: jest.fn(() => ({})),
-    removeTags: jest.fn(() => true),
+    write: vi.fn(() => true),
+    read: vi.fn(() => ({})),
+    removeTags: vi.fn(() => true),
   },
 }));
 
-global.fetch = jest.fn();
+global.fetch = vi.fn();
 
 import { promises as fs } from 'fs';
 import NodeID3 from 'node-id3';
 
 describe('MetadataService', () => {
   let metadataService: MetadataService;
-  const mockFs = fs as jest.Mocked<typeof fs>;
-  const mockNodeID3 = NodeID3 as jest.Mocked<typeof NodeID3>;
-  const mockFetch = global.fetch as jest.MockedFunction<typeof fetch>;
+  const mockFs = fs as Mocked<typeof fs>;
+  const mockNodeID3 = NodeID3 as Mocked<typeof NodeID3>;
+  const mockFetch = global.fetch as MockedFunction<typeof fetch>;
 
   beforeEach(() => {
     metadataService = new MetadataService();
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     (mockNodeID3.write as any).mockReturnValue(true);
     (mockNodeID3.read as any).mockReturnValue({});
     (mockNodeID3.removeTags as any).mockReturnValue(true);

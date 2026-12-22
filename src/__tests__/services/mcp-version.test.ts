@@ -1,23 +1,27 @@
-/** @jest-environment node */
+/** @vitest-environment node */
 import { promises as fs } from 'node:fs';
 import type { EventEmitter } from 'node:events';
 import os from 'node:os';
 import path from 'node:path';
 
-jest.mock('@modelcontextprotocol/sdk/server/stdio.js', () => ({
-  StdioServerTransport: jest.fn().mockImplementation(() => ({})),
+vi.mock('@modelcontextprotocol/sdk/server/stdio.js', () => ({
+  StdioServerTransport: vi.fn().mockImplementation(function () {
+    return {};
+  }),
 }));
-jest.mock('../../mcp/jobs', () => ({
-  DownloadJobs: jest.fn().mockImplementation(() => ({})),
+vi.mock('../../mcp/jobs', () => ({
+  DownloadJobs: vi.fn().mockImplementation(function () {
+    return {};
+  }),
 }));
-jest.mock('../../mcp/server', () => ({
-  createMcpServer: jest.fn().mockImplementation(() => ({
-    close: jest.fn(),
-    connect: jest.fn().mockResolvedValue(undefined),
+vi.mock('../../mcp/server', () => ({
+  createMcpServer: vi.fn().mockImplementation(() => ({
+    close: vi.fn(),
+    connect: vi.fn().mockResolvedValue(undefined),
   })),
 }));
-jest.mock('../../utils/logger', () => ({
-  logger: { setLevel: jest.fn() },
+vi.mock('../../utils/logger', () => ({
+  logger: { setLevel: vi.fn() },
   LogLevel: { SILENT: 4 },
 }));
 
@@ -61,11 +65,11 @@ describe('MCP package version lookup', () => {
     'reads the owning package version for %s instead of the working directory',
     async (entry) => {
       process.argv = [process.execPath, path.join(root, entry)];
-      await jest.isolateModulesAsync(async () => {
-        const factory = jest.requireMock('../../mcp/server') as { createMcpServer: jest.Mock };
-        await import('../../mcp');
-        expect(factory.createMcpServer).toHaveBeenCalledWith('9.9.9', expect.any(Object));
-      });
+      vi.resetModules();
+      const factory = await import('../../mcp/server');
+      vi.mocked(factory.createMcpServer).mockClear();
+      await import('../../mcp');
+      expect(factory.createMcpServer).toHaveBeenCalledExactlyOnceWith('9.9.9', expect.any(Object));
     }
   );
 });

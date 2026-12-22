@@ -29,7 +29,7 @@ npm run dev -- download <loan-url> --tag --merge  # Start a download in Chrome a
 npm run dev -- --data-dir ./fixtures  # Use test fixtures instead of real downloads
 
 # Testing & Validation
-npm test                          # Run Jest unit tests
+npm test                          # Run Vitest unit tests
 npm run test:cli                  # Run CLI integration tests against fixtures
 npm run test:coverage             # Run tests with coverage report
 npm run check-all                 # Full validation: typecheck + lint + format + test
@@ -39,10 +39,10 @@ npm run fixtures                  # Generate test fixtures (tiny MP3s + metadata
 npm run fixtures:clean            # Remove generated fixtures
 
 # Building
-npm run build                     # Compile CLI TypeScript to dist/
+npm run build                     # Compile CLI TypeScript to dist/ (TypeScript 7, tests left out)
 npm run build:extension           # Build extension for production (Vite)
 npm run dev:extension             # Watch mode for extension development
-npm run typecheck                 # Type check without emitting files
+npm run typecheck                 # Type check without emitting files (TypeScript 7)
 
 # Code Quality
 npm run lint                      # Check code with ESLint
@@ -120,15 +120,19 @@ the CLI tags, merges, and lists.
 - PascalCase: classes | camelCase: functions, variables | SCREAMING_SNAKE_CASE: constants
 - Error handling: try/catch with `logger.error()`, cleanup in finally, `catch { }` without parameter
 
+## TypeScript versions
+
+The `typescript7` package is TypeScript 7, which builds and type checks the project. `typescript` stays on 6 for typescript-eslint, so use the npm scripts to compile.
+
 ## Testing
 
-- **Unit tests:** `src/__tests__/` and `src/utils/__tests__/` (Jest with jsdom)
+- **Unit tests:** `src/__tests__/` and `src/utils/__tests__/` (Vitest with jsdom)
 - **Integration tests:** `npm run test:cli` runs CLI against generated fixtures
 - **Fixtures:** `npm run fixtures` generates tiny MP3s in `fixtures/` (gitignored)
 - **Large fixtures:** `bash scripts/generate-fixtures.sh --large` adds a 20-chapter book for progress testing
 - **Slow mode:** `LIBBY_SLOW_MODE=1 npm run dev -- tag <folder>` adds 200ms delay per file for UI testing
 - Chrome API mocks in `src/__tests__/mocks/`
-- Coverage thresholds: 50% branches, 60% statements
+- Coverage thresholds are in `vitest.config.mts`
 - Conventional commits enforced via commitlint (commit-msg hook)
 
 ## Chrome Extension Build

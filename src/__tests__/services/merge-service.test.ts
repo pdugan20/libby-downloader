@@ -1,30 +1,31 @@
+import type { Mock, Mocked, MockedFunction } from 'vitest';
 import { setImmediate } from 'timers';
 import { MergeService } from '../../services/merge-service';
 import { createMockMetadata } from '../setup/fixtures/metadata.fixture';
 
 // Mock dependencies
-jest.mock('fs', () => ({
+vi.mock('fs', () => ({
   promises: {
-    readFile: jest.fn(),
-    writeFile: jest.fn(),
-    readdir: jest.fn(),
-    stat: jest.fn(),
-    access: jest.fn(),
-    unlink: jest.fn(),
-    mkdtemp: jest.fn(),
-    rm: jest.fn(),
+    readFile: vi.fn(),
+    writeFile: vi.fn(),
+    readdir: vi.fn(),
+    stat: vi.fn(),
+    access: vi.fn(),
+    unlink: vi.fn(),
+    mkdtemp: vi.fn(),
+    rm: vi.fn(),
   },
 }));
 
-jest.mock('../../utils/atomic-output', () => ({
-  assertRegularChild: jest.fn(async () => {}),
-  writeAtomicOutput: jest.fn(
+vi.mock('../../utils/atomic-output', () => ({
+  assertRegularChild: vi.fn(async () => {}),
+  writeAtomicOutput: vi.fn(
     async (
       destination: string,
       write: (file: string) => Promise<void>,
       options: { overwrite: boolean }
     ) => {
-      const mockFs = jest.requireMock('fs').promises;
+      const { promises: mockFs } = await import('fs');
       try {
         await mockFs.access(destination);
         if (!options.overwrite) throw new Error('Output file already exists');
@@ -37,13 +38,13 @@ jest.mock('../../utils/atomic-output', () => ({
   ),
 }));
 
-jest.mock('fluent-ffmpeg');
-jest.mock('node:child_process', () => ({ execFile: jest.fn() }));
-jest.mock('@ffmpeg-installer/ffmpeg', () => ({
-  path: '/mock/ffmpeg',
+vi.mock('fluent-ffmpeg');
+vi.mock('node:child_process', () => ({ execFile: vi.fn() }));
+vi.mock('@ffmpeg-installer/ffmpeg', () => ({
+  default: { path: '/mock/ffmpeg' },
 }));
 
-global.fetch = jest.fn() as jest.Mock;
+global.fetch = vi.fn() as Mock;
 
 import { promises as fs } from 'fs';
 import ffmpeg from 'fluent-ffmpeg';
@@ -51,13 +52,13 @@ import { execFile } from 'node:child_process';
 
 describe('MergeService', () => {
   let mergeService: MergeService;
-  const mockFs = fs as jest.Mocked<typeof fs>;
-  const mockFfmpeg = ffmpeg as jest.MockedFunction<typeof ffmpeg>;
-  const mockFetch = global.fetch as jest.MockedFunction<typeof fetch>;
+  const mockFs = fs as Mocked<typeof fs>;
+  const mockFfmpeg = ffmpeg as MockedFunction<typeof ffmpeg>;
+  const mockFetch = global.fetch as MockedFunction<typeof fetch>;
 
   beforeEach(() => {
     mergeService = new MergeService();
-    jest.clearAllMocks();
+    vi.clearAllMocks();
 
     // Setup default mocks
     mockFs.stat.mockResolvedValue({
@@ -79,22 +80,22 @@ describe('MergeService', () => {
 
     // Mock ffmpeg
     const mockCommand = {
-      input: jest.fn().mockReturnThis(),
-      inputOptions: jest.fn().mockReturnThis(),
-      outputOptions: jest.fn().mockReturnThis(),
-      output: jest.fn().mockReturnThis(),
-      on: jest.fn(function (this: any, event: string, handler: any) {
+      input: vi.fn().mockReturnThis(),
+      inputOptions: vi.fn().mockReturnThis(),
+      outputOptions: vi.fn().mockReturnThis(),
+      output: vi.fn().mockReturnThis(),
+      on: vi.fn(function (this: any, event: string, handler: any) {
         if (event === 'end') {
           setTimeout(() => handler(), 0);
         }
         return this;
       }),
-      run: jest.fn(),
+      run: vi.fn(),
     };
     mockFfmpeg.mockReturnValue(mockCommand as any);
 
     // Mock ffprobe
-    (execFile as unknown as jest.Mock).mockImplementation((_command, _args, _options, callback) =>
+    (execFile as unknown as Mock).mockImplementation((_command, _args, _options, callback) =>
       callback(null, JSON.stringify({ format: { duration: 1800 } }))
     );
 
@@ -243,17 +244,17 @@ describe('MergeService', () => {
 
     it('should handle ffmpeg error', async () => {
       const mockCommand = {
-        input: jest.fn().mockReturnThis(),
-        inputOptions: jest.fn().mockReturnThis(),
-        outputOptions: jest.fn().mockReturnThis(),
-        output: jest.fn().mockReturnThis(),
-        on: jest.fn(function (this: any, event: string, handler: any) {
+        input: vi.fn().mockReturnThis(),
+        inputOptions: vi.fn().mockReturnThis(),
+        outputOptions: vi.fn().mockReturnThis(),
+        output: vi.fn().mockReturnThis(),
+        on: vi.fn(function (this: any, event: string, handler: any) {
           if (event === 'error') {
             setTimeout(() => handler(new Error('FFmpeg failed')), 0);
           }
           return this;
         }),
-        run: jest.fn(),
+        run: vi.fn(),
       };
       mockFfmpeg.mockReturnValue(mockCommand as any);
 
@@ -263,7 +264,7 @@ describe('MergeService', () => {
     });
 
     it('should fallback to metadata duration if ffprobe fails', async () => {
-      (execFile as unknown as jest.Mock).mockImplementation((_command, _args, _options, callback) =>
+      (execFile as unknown as Mock).mockImplementation((_command, _args, _options, callback) =>
         callback(new Error('Probe failed'))
       );
 
@@ -365,11 +366,11 @@ describe('FFmpeg cancellation lifecycle', () => {
     let started = false;
     let processKills = 0;
     const command = {
-      input: jest.fn().mockReturnThis(),
-      inputOptions: jest.fn().mockReturnThis(),
-      outputOptions: jest.fn().mockReturnThis(),
-      output: jest.fn().mockReturnThis(),
-      on: jest.fn(function (
+      input: vi.fn().mockReturnThis(),
+      inputOptions: vi.fn().mockReturnThis(),
+      outputOptions: vi.fn().mockReturnThis(),
+      output: vi.fn().mockReturnThis(),
+      on: vi.fn(function (
         this: unknown,
         event: string,
         handler: (...args: unknown[]) => void
@@ -377,13 +378,13 @@ describe('FFmpeg cancellation lifecycle', () => {
         handlers[event] = handler;
         return this;
       }),
-      kill: jest.fn(() => {
+      kill: vi.fn(() => {
         if (started) {
           processKills++;
           setImmediate(() => handlers.error(new Error('killed')));
         }
       }),
-      run: jest.fn(() => {
+      run: vi.fn(() => {
         ctrl.abort();
         setImmediate(() => {
           started = true;
@@ -392,7 +393,7 @@ describe('FFmpeg cancellation lifecycle', () => {
         });
       }),
     };
-    jest.mocked(ffmpeg).mockReturnValue(command as unknown as ReturnType<typeof ffmpeg>);
+    vi.mocked(ffmpeg).mockReturnValue(command as unknown as ReturnType<typeof ffmpeg>);
     const service = new MergeService() as unknown as {
       executeMerge: (
         concat: string,

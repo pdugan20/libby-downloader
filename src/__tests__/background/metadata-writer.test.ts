@@ -2,6 +2,7 @@
  * Tests for metadata.json writing
  */
 
+import type { Mock } from 'vitest';
 import { MetadataWriter } from '../../background/metadata-writer';
 import '../mocks/chrome.mock';
 
@@ -23,8 +24,7 @@ describe('MetadataWriter', () => {
       'Test Book'
     );
 
-    const { url, filename, conflictAction } = (chrome.downloads.download as jest.Mock).mock
-      .calls[0][0];
+    const { url, filename, conflictAction } = (chrome.downloads.download as Mock).mock.calls[0][0];
     const saved = JSON.parse(decodeURIComponent(url.split(',')[1]));
 
     expect(filename).toBe('libby-downloads/Test Book/metadata.json');
@@ -49,7 +49,7 @@ describe('MetadataWriter', () => {
       toc
     );
 
-    const { url } = (chrome.downloads.download as jest.Mock).mock.calls.at(-1)[0];
+    const { url } = (chrome.downloads.download as Mock).mock.calls.at(-1)![0];
     const saved = JSON.parse(decodeURIComponent(url.split(',')[1]));
 
     expect(saved.toc).toEqual(toc);

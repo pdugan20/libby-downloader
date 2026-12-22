@@ -2,21 +2,22 @@
  * Integration tests for tag command
  */
 
+import type { Mocked, MockedClass } from 'vitest';
 import { tagFiles } from '../../commands/tag';
 import { MetadataService } from '../../services/metadata-service';
 
 // Mock the MetadataService
-jest.mock('../../services/metadata-service');
+vi.mock('../../services/metadata-service');
 
 describe('tagFiles command', () => {
-  let mockMetadataService: jest.Mocked<MetadataService>;
+  let mockMetadataService: Mocked<MetadataService>;
 
   beforeEach(() => {
-    jest.clearAllMocks();
-    mockMetadataService = new MetadataService() as jest.Mocked<MetadataService>;
-    (MetadataService as jest.MockedClass<typeof MetadataService>).mockImplementation(
-      () => mockMetadataService
-    );
+    vi.clearAllMocks();
+    mockMetadataService = new MetadataService() as Mocked<MetadataService>;
+    (MetadataService as MockedClass<typeof MetadataService>).mockImplementation(function () {
+      return mockMetadataService;
+    });
   });
 
   it('should call MetadataService.embedToFolder with correct path', async () => {

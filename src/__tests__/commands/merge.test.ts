@@ -1,17 +1,18 @@
+import type { Mocked, MockedClass } from 'vitest';
 import { mergeBook } from '../../commands/merge';
 import { MergeService } from '../../services/merge-service';
 
-jest.mock('../../services/merge-service');
+vi.mock('../../services/merge-service');
 
 describe('mergeBook command', () => {
-  let mockMergeService: jest.Mocked<MergeService>;
+  let mockMergeService: Mocked<MergeService>;
 
   beforeEach(() => {
-    jest.clearAllMocks();
-    mockMergeService = new MergeService() as jest.Mocked<MergeService>;
-    (MergeService as jest.MockedClass<typeof MergeService>).mockImplementation(
-      () => mockMergeService
-    );
+    vi.clearAllMocks();
+    mockMergeService = new MergeService() as Mocked<MergeService>;
+    (MergeService as MockedClass<typeof MergeService>).mockImplementation(function () {
+      return mockMergeService;
+    });
   });
 
   it('should call MergeService.mergeFolder with correct path', async () => {

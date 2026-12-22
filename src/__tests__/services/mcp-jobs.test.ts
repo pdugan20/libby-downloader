@@ -1,4 +1,4 @@
-/** @jest-environment node */
+/** @vitest-environment node */
 import { promises as fs } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -33,16 +33,16 @@ describe('MCP download jobs', () => {
 
   it('uses real Chrome orchestration and chains tagging/merge only after a complete download', async () => {
     const previousFiles = new Map([['existing-file', 'previous-version']]);
-    const snapshotFiles = jest.fn().mockResolvedValue(previousFiles);
-    const open = jest.fn().mockResolvedValue(undefined);
-    const waitForBook = jest.fn().mockResolvedValue({
+    const snapshotFiles = vi.fn().mockResolvedValue(previousFiles);
+    const open = vi.fn().mockResolvedValue(undefined);
+    const waitForBook = vi.fn().mockResolvedValue({
       folderPath: path.join(root, book),
       title: 'Test Book',
       chapterCount: 2,
       missingChapters: [],
     });
-    const embedToFolder = jest.fn().mockResolvedValue(undefined);
-    const mergeFolder = jest
+    const embedToFolder = vi.fn().mockResolvedValue(undefined);
+    const mergeFolder = vi
       .fn()
       .mockResolvedValue({ outputPath: path.join(root, book, 'Book.m4b') });
     jobs = new DownloadJobs(root, {
@@ -71,12 +71,12 @@ describe('MCP download jobs', () => {
   });
 
   it('stops incomplete downloads before tagging and sanitizes service errors', async () => {
-    const embedToFolder = jest.fn();
+    const embedToFolder = vi.fn();
     jobs = new DownloadJobs(root, {
-      open: jest.fn().mockResolvedValue(undefined),
+      open: vi.fn().mockResolvedValue(undefined),
       downloads: {
-        snapshotFiles: jest.fn().mockResolvedValue(new Map()),
-        waitForBook: jest.fn().mockResolvedValue({
+        snapshotFiles: vi.fn().mockResolvedValue(new Map()),
+        waitForBook: vi.fn().mockResolvedValue({
           folderPath: path.join(root, book),
           chapterCount: 2,
           missingChapters: [2],
@@ -95,8 +95,8 @@ describe('MCP download jobs', () => {
     jobs = new DownloadJobs(root, {
       open: () => new Promise((_resolve, reject) => (rejectOpen = reject)),
       downloads: {
-        snapshotFiles: jest.fn().mockResolvedValue(new Map()),
-        waitForBook: jest.fn(),
+        snapshotFiles: vi.fn().mockResolvedValue(new Map()),
+        waitForBook: vi.fn(),
       },
     });
     const first = jobs.download(loan, {});
@@ -117,7 +117,7 @@ describe('MCP download jobs', () => {
   );
 
   it('rejects symlink folders and symlink metadata before invoking any service', async () => {
-    const embedToFolder = jest.fn();
+    const embedToFolder = vi.fn();
     jobs = new DownloadJobs(root, { metadata: { embedToFolder } });
     await fs.symlink(path.join(root, book), path.join(root, 'link'));
     await expect(jobs.tag('link')).rejects.toThrow('unsafe');
@@ -132,7 +132,7 @@ describe('MCP download jobs', () => {
   it('omits raw metadata from list_books', async () => {
     jobs = new DownloadJobs(root, {
       books: {
-        analyzeBook: jest.fn().mockResolvedValue({
+        analyzeBook: vi.fn().mockResolvedValue({
           chapterCount: 2,
           hasMetadata: true,
           isTagged: false,
@@ -151,7 +151,7 @@ describe('MCP download jobs', () => {
     const old = new Date(Date.now() - 60_000);
     await fs.utimes(path.join(root, book, 'metadata.json'), old, old);
     jobs = new DownloadJobs(root, {
-      open: jest.fn().mockResolvedValue(undefined),
+      open: vi.fn().mockResolvedValue(undefined),
       downloads: new LoanDownloadService(root),
     });
     const started = jobs.download(loan, {});

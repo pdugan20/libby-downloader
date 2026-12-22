@@ -1,4 +1,5 @@
-/** @jest-environment node */
+/** @vitest-environment node */
+import type { Mock } from 'vitest';
 import type { DownloadJobs } from '../../mcp/jobs';
 import { createMcpServer, TOOLS } from '../../mcp/server';
 
@@ -13,7 +14,7 @@ interface Harness {
 }
 
 // Capture the SDK boundary; the actual transport is exercised in scripts/mcp.test.mjs.
-jest.mock('@modelcontextprotocol/sdk/server/index.js', () => ({
+vi.mock('@modelcontextprotocol/sdk/server/index.js', () => ({
   Server: class {
     constructor(public info: { name: string; version: string }) {}
     handlers = new Map<string, Handler>();
@@ -22,7 +23,7 @@ jest.mock('@modelcontextprotocol/sdk/server/index.js', () => ({
     }
   },
 }));
-jest.mock('@modelcontextprotocol/sdk/types.js', () => ({
+vi.mock('@modelcontextprotocol/sdk/types.js', () => ({
   ListToolsRequestSchema: 'list',
   CallToolRequestSchema: 'call',
 }));
@@ -30,24 +31,24 @@ jest.mock('@modelcontextprotocol/sdk/types.js', () => ({
 describe('MCP tool boundary', () => {
   const job = { id: 'job-id', state: 'running' };
   let jobs: {
-    listBooks: jest.Mock;
-    status: jest.Mock;
-    download: jest.Mock;
-    tag: jest.Mock;
-    merge: jest.Mock;
-    close: jest.Mock;
+    listBooks: Mock;
+    status: Mock;
+    download: Mock;
+    tag: Mock;
+    merge: Mock;
+    close: Mock;
   };
   let server: Harness;
   let call: (name: string, args?: Record<string, unknown>) => Promise<Result>;
 
   beforeEach(() => {
     jobs = {
-      listBooks: jest.fn().mockResolvedValue([{ book: 'Book (222)' }]),
-      status: jest.fn().mockReturnValue(job),
-      download: jest.fn().mockReturnValue(job),
-      tag: jest.fn().mockResolvedValue(job),
-      merge: jest.fn().mockResolvedValue(job),
-      close: jest.fn(),
+      listBooks: vi.fn().mockResolvedValue([{ book: 'Book (222)' }]),
+      status: vi.fn().mockReturnValue(job),
+      download: vi.fn().mockReturnValue(job),
+      tag: vi.fn().mockResolvedValue(job),
+      merge: vi.fn().mockResolvedValue(job),
+      close: vi.fn(),
     };
     server = createMcpServer('test-version', jobs as unknown as DownloadJobs) as unknown as Harness;
     call = (name, args) => server.handlers.get('call')!({ params: { name, arguments: args } });

@@ -76,11 +76,11 @@
       "matchManagers": ["npm"],
       "matchPackageNames": [
         "@ffmpeg-installer/ffmpeg",
+        "@vitest/coverage-istanbul",
         "esbuild",
-        "jest",
-        "jest-environment-jsdom",
         "tsx",
-        "vite"
+        "vite",
+        "vitest"
       ],
       "matchUpdateTypes": ["patch", "minor"],
       "groupName": "native lockfile packages",
