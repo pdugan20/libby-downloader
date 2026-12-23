@@ -14,4 +14,4 @@ concurrency:
 
 jobs:
   hygiene:
-    uses: pdugan20/.github/.github/workflows/hygiene.yml@2c0c127002b87b56e5c58a1ae88217c950f18a44 # v1.1.1
+    uses: pdugan20/.github/.github/workflows/hygiene.yml@0be95172c841b784e0e2885d2426015a2677318b # v1.4.0
