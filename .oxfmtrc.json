@@ -6,5 +6,7 @@
   "tabWidth": 2,
   "useTabs": false,
   "arrowParens": "always",
-  "endOfLine": "lf"
+  "endOfLine": "lf",
+  "sortPackageJson": false,
+  "ignorePatterns": ["dist/", "node_modules/", "coverage/", "*.md", "package-lock.json"]
 }
