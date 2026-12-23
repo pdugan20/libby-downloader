@@ -132,6 +132,102 @@ function assertReleaseToolContract(ci, packageJson) {
 }
 
 const expectedNativeSelectors = {
+  'node_modules/@oxfmt/binding-linux-arm64-gnu': {
+    optional: true,
+    os: ['linux'],
+    cpu: ['arm64'],
+    libc: ['glibc'],
+  },
+  'node_modules/@oxfmt/binding-linux-arm64-musl': {
+    optional: true,
+    os: ['linux'],
+    cpu: ['arm64'],
+    libc: ['musl'],
+  },
+  'node_modules/@oxfmt/binding-linux-ppc64-gnu': {
+    optional: true,
+    os: ['linux'],
+    cpu: ['ppc64'],
+    libc: ['glibc'],
+  },
+  'node_modules/@oxfmt/binding-linux-riscv64-gnu': {
+    optional: true,
+    os: ['linux'],
+    cpu: ['riscv64'],
+    libc: ['glibc'],
+  },
+  'node_modules/@oxfmt/binding-linux-riscv64-musl': {
+    optional: true,
+    os: ['linux'],
+    cpu: ['riscv64'],
+    libc: ['musl'],
+  },
+  'node_modules/@oxfmt/binding-linux-s390x-gnu': {
+    optional: true,
+    os: ['linux'],
+    cpu: ['s390x'],
+    libc: ['glibc'],
+  },
+  'node_modules/@oxfmt/binding-linux-x64-gnu': {
+    optional: true,
+    os: ['linux'],
+    cpu: ['x64'],
+    libc: ['glibc'],
+  },
+  'node_modules/@oxfmt/binding-linux-x64-musl': {
+    optional: true,
+    os: ['linux'],
+    cpu: ['x64'],
+    libc: ['musl'],
+  },
+  'node_modules/@oxlint/binding-linux-arm64-gnu': {
+    optional: true,
+    os: ['linux'],
+    cpu: ['arm64'],
+    libc: ['glibc'],
+  },
+  'node_modules/@oxlint/binding-linux-arm64-musl': {
+    optional: true,
+    os: ['linux'],
+    cpu: ['arm64'],
+    libc: ['musl'],
+  },
+  'node_modules/@oxlint/binding-linux-ppc64-gnu': {
+    optional: true,
+    os: ['linux'],
+    cpu: ['ppc64'],
+    libc: ['glibc'],
+  },
+  'node_modules/@oxlint/binding-linux-riscv64-gnu': {
+    optional: true,
+    os: ['linux'],
+    cpu: ['riscv64'],
+    libc: ['glibc'],
+  },
+  'node_modules/@oxlint/binding-linux-riscv64-musl': {
+    optional: true,
+    os: ['linux'],
+    cpu: ['riscv64'],
+    libc: ['musl'],
+  },
+  'node_modules/@oxlint/binding-linux-s390x-gnu': {
+    optional: true,
+    os: ['linux'],
+    cpu: ['s390x'],
+    libc: ['glibc'],
+  },
+  'node_modules/@oxlint/binding-linux-x64-gnu': {
+    optional: true,
+    os: ['linux'],
+    cpu: ['x64'],
+    libc: ['glibc'],
+  },
+  'node_modules/@oxlint/binding-linux-x64-musl': {
+    optional: true,
+    os: ['linux'],
+    cpu: ['x64'],
+    libc: ['musl'],
+  },
   'node_modules/@rolldown/binding-linux-arm64-gnu': {
     optional: true,
     os: ['linux'],
@@ -201,7 +297,7 @@ function assertNativeSelectorContract(packageLock) {
     .map(([packagePath]) => packagePath)
     .sort();
 
-  assert.equal(expectedPaths.length, 10);
+  assert.equal(expectedPaths.length, 26);
   assert.deepEqual(actualPaths, expectedPaths, 'libc-bearing native package set');
 
   for (const [packagePath, expected] of Object.entries(expectedNativeSelectors)) {
@@ -270,6 +366,8 @@ const manualRuleContracts = [
       '@ffmpeg-installer/ffmpeg',
       '@vitest/coverage-istanbul',
       'esbuild',
+      'oxfmt',
+      'oxlint',
       'tsx',
       'vite',
       'vitest',
