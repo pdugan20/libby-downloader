@@ -45,9 +45,9 @@ npm run dev:extension             # Watch mode for extension development
 npm run typecheck                 # Type check without emitting files (TypeScript 7)
 
 # Code Quality
-npm run lint                      # Check code with ESLint
+npm run lint                      # Check code with Oxlint
 npm run lint:fix                  # Auto-fix linting issues
-npm run format                    # Format code with Prettier
+npm run format                    # Format code with Oxfmt
 npm run format:check              # Check if code is formatted
 
 # Chrome Extension Validation
@@ -74,7 +74,7 @@ npm run release:dry               # Preview release without changes
 
 - Pre-commit hook auto-formats and lints staged files
 - Pre-push hook runs full `check-all` suite + extension validation
-- `any` types are ALLOWED in logger variadic parameters — don't "fix" these ESLint warnings
+- `any` types are ALLOWED in logger variadic parameters — don't "fix" these lint warnings
 - UI uses Ink (React for terminals) — components in `src/ui/ink/`
 - Services use progress callbacks, never import UI libraries directly
 - Logger (`src/utils/logger.ts`) is for debug/verbose output only, not user-facing display
@@ -116,13 +116,13 @@ the CLI tags, merges, and lists.
 
 ## Code Style
 
-- Prettier: single quotes, 100 char width, 2-space indent
+- Oxfmt: single quotes, 100 char width, 2-space indent
 - PascalCase: classes | camelCase: functions, variables | SCREAMING_SNAKE_CASE: constants
 - Error handling: try/catch with `logger.error()`, cleanup in finally, `catch { }` without parameter
 
 ## TypeScript versions
 
-The `typescript7` package is TypeScript 7, which builds and type checks the project. `typescript` stays on 6 for typescript-eslint, so use the npm scripts to compile.
+TypeScript 7 builds and type checks the project.
 
 ## Testing
 

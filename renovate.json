@@ -78,6 +78,8 @@
         "@ffmpeg-installer/ffmpeg",
         "@vitest/coverage-istanbul",
         "esbuild",
+        "oxfmt",
+        "oxlint",
         "tsx",
         "vite",
         "vitest"
