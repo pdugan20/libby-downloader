@@ -5,13 +5,7 @@ enabled = false
 [plugins."coderabbit@openai-curated-remote"]
 enabled = true
 
-[plugins."cloud-environment@openai-curated-remote"]
-enabled = true
-
 [plugins."plugin-management@openai-curated-remote"]
-enabled = true
-
-[plugins."visualize@openai-curated-remote"]
 enabled = true
 
 # Local skill groups. A machine without them ignores these.
